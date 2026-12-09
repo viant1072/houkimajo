@@ -11,9 +11,12 @@ namespace Houkimajo.Systems
     {
         public const string MainMenuScene = "MainMenu";
         public const string GameplayScene = "Stage01";
+        public const string MerchantScene = "Merchant";
 
         public static void LoadMainMenu()
         {
+            GameSession.MerchantFromStageIndex = -1;
+            GameManager.Instance?.SetState(GameState.MainMenu);
             Time.timeScale = 1f;
             // Chưa chạy menu Setup thì MainMenu chưa có trong Build Settings — về màn 1 thay vì
             // văng lỗi và kẹt ở màn hình Game Over.
@@ -29,9 +32,17 @@ namespace Houkimajo.Systems
 
         public static void LoadStage(int stageIndex)
         {
+            GameSession.MerchantFromStageIndex = -1;
             GameSession.CurrentStageIndex = Mathf.Max(0, stageIndex);
             Time.timeScale = 1f;
             SceneManager.LoadScene(GameplayScene);
+        }
+
+        public static void LoadMerchant(int fromStageIndex = -1)
+        {
+            GameSession.MerchantFromStageIndex = fromStageIndex;
+            Time.timeScale = 1f;
+            SceneManager.LoadScene(MerchantScene);
         }
     }
 }

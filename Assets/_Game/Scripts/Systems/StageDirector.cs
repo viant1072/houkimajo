@@ -11,8 +11,7 @@ using Houkimajo.UI;
 namespace Houkimajo.Systems
 {
     /// <summary>
-    /// Điều phối 1 màn chơi: thông báo màn → các wave quái → boss → thắng (lưu + tự sang
-    /// màn kế) hoặc thua (lưu vàng, chờ người chơi chọn chơi lại / về menu).
+    /// Điều phối thông báo màn, wave, boss và rương trước khi tới thương nhân.
     /// Các module khác chỉ làm phần của mình; thứ tự diễn ra nằm hết ở đây.
     /// </summary>
     public class StageDirector : MonoBehaviour
@@ -31,15 +30,12 @@ namespace Houkimajo.Systems
         [Header("Player")]
         [SerializeField] private PlayerHealth playerHealth;
         [SerializeField] private Wallet wallet;
-        [SerializeField] private ShopController shop;
 
         [Header("Nhịp độ (giây)")]
         [SerializeField] private float stageIntroDuration = 2f;
         [SerializeField] private float waveIntroDuration = 1.5f;
         [SerializeField] private float pauseBetweenWaves = 1.5f;
         [SerializeField] private float bossIntroDuration = 1.5f;
-        [SerializeField] private float delayBeforeNextStage = 3f;
-        [SerializeField] private float delayAfterFinalStage = 4f;
 
         /// <summary>(màn, chỉ số màn, tổng số màn)</summary>
         public event Action<StageSO, int, int> OnStageStarted;
@@ -63,6 +59,10 @@ namespace Houkimajo.Systems
         private bool waveCleared;
         private bool bossDefeated;
         private bool finished;
+        private HpPotionInventory potions;
+        private PendingChestSave pendingChest;
+        private Vector2 chestPosition;
+        private string chestSaveError;
 
         public StageSO CurrentStage => stage;
         public int StageIndex { get; private set; }
@@ -110,7 +110,12 @@ namespace Houkimajo.Systems
             stage = catalog.Get(StageIndex);
 
             if (wallet != null) wallet.SetGold(SaveSystem.Load().gold);
-            if (shop != null) shop.Initialize();
+            if (playerHealth != null)
+            {
+                potions = playerHealth.GetComponent<HpPotionInventory>();
+                potions?.Initialize();
+                PlayerStats.Attach(playerHealth);
+            }
             GameManager.Instance?.SetState(GameState.Playing);
 
             gameObject.AddComponent<PauseInventoryUI>().Bind(playerHealth);
@@ -125,11 +130,6 @@ namespace Houkimajo.Systems
                 yield return dialogue.Read(FirstStageStory.Opening);
             }
             OnStageStarted?.Invoke(stage, StageIndex, catalog.Count);
-            if (shop != null && shop.OpenAtStageStart)
-            {
-                shop.Open();
-                while (shop.IsOpen) yield return null;
-            }
             yield return new WaitForSeconds(stageIntroDuration);
 
             for (int i = 0; i < stage.waves.Count; i++)
@@ -154,12 +154,9 @@ namespace Houkimajo.Systems
             if (finished) yield break;
 
             if (dialogue != null && bossObject != null)
-            {
-                bossObject.SetActive(false);
-                CleanUpBattlefield();
                 yield return dialogue.Read(FirstStageStory.Farewell);
-            }
-            yield return CompleteStage();
+            finished = true;
+            PresentChest();
         }
 
         private IEnumerator RunBoss()
@@ -179,8 +176,8 @@ namespace Houkimajo.Systems
             }
             else
             {
-                Debug.LogWarning("[Stage] Không có boss trong scene — coi như đã hạ boss.");
-                bossDefeated = true;
+                Debug.LogWarning("[Stage] Không có boss trong scene.");
+                HandlePlayerDied();
             }
 
             bool readPostmark = false;
@@ -213,34 +210,46 @@ namespace Houkimajo.Systems
                 bossCollider.radius = stage.bossColliderRadius > 0f ? stage.bossColliderRadius : defaultBossColliderRadius;
         }
 
-        private IEnumerator CompleteStage()
+        private void PresentChest()
         {
-            finished = true;
+            if (pendingChest == null)
+            {
+                GameManager.Instance?.SetState(GameState.Victory);
+                CreateChestPanel().ShowSaveError(chestSaveError, () =>
+                {
+                    SaveBossReward();
+                    PresentChest();
+                });
+                return;
+            }
 
-            if (bossObject != null) bossObject.SetActive(false);
-            CleanUpBattlefield();
-            // Cho viên vàng cuối kịp bay về ví trước khi lưu.
-            yield return new WaitForSeconds(0.8f);
+            GameManager.Instance?.SetState(GameState.ChestApproach);
+            BossChest.Drop(chestPosition, playerHealth.transform, () =>
+            {
+                GameManager.Instance?.SetState(GameState.Victory);
+                CreateChestPanel().Show(pendingChest, stageIndex =>
+                {
+                    OnStageCleared?.Invoke(stageIndex + 1 < catalog.Count);
+                    SceneFlow.LoadMerchant(stageIndex);
+                });
+            });
+        }
 
-            if (wallet != null) wallet.AddGold(stage.clearGold);
+        private BossChestUI CreateChestPanel()
+        {
+            var panel = new GameObject("Boss Chest Panel");
+            panel.transform.SetParent(transform, false);
+            return panel.AddComponent<BossChestUI>();
+        }
 
-            var save = SaveSystem.Load();
-            save.highestStageCleared = Mathf.Max(save.highestStageCleared, StageIndex);
-            if (wallet != null) save.gold = wallet.Gold;
-            if (shop != null) shop.Capture(save);
-            SaveSystem.Save(save);
-
-            bool hasNextStage = StageIndex + 1 < catalog.Count;
-            GameManager.Instance?.SetState(GameState.Victory);
-            OnStageCleared?.Invoke(hasNextStage);
-
-            // timeScale = 0 lúc Victory -> phải đợi bằng thời gian thực.
-            yield return new WaitForSecondsRealtime(hasNextStage ? delayBeforeNextStage : delayAfterFinalStage);
-
-            if (hasNextStage)
-                SceneFlow.LoadStage(StageIndex + 1);
-            else
-                SceneFlow.LoadMainMenu();
+        private void SaveBossReward()
+        {
+            int runGold = wallet != null ? wallet.Gold : SaveSystem.Load().gold;
+            if (ProgressionService.TryAwardChest(stage, StageIndex, runGold, save => potions?.Capture(save),
+                out pendingChest, out chestSaveError))
+            {
+                wallet?.SetGold(SaveSystem.Load().gold);
+            }
         }
 
         private void CleanUpBattlefield()
@@ -256,22 +265,31 @@ namespace Houkimajo.Systems
 
         private void HandleBossDefeated()
         {
+            if (bossDefeated || finished) return;
             bossDefeated = true;
+            IsBossPhase = false;
+            chestPosition = bossObject.transform.position;
+            GameManager.Instance?.SetState(GameState.ChestApproach);
+            bossObject.SetActive(false);
+            enemyBulletPool?.ClearAll();
+            pickupPool?.CollectAll();
+            SaveBossReward();
         }
 
         private void HandlePlayerDied()
         {
-            if (finished) return;
+            if (finished || bossDefeated) return;
             finished = true;
             StopAllCoroutines();
 
             if (spawner != null) spawner.StopWave();
 
             // Thua vẫn giữ vàng đã nhặt (kiểu RPG, không phạt nặng).
-            var save = SaveSystem.Load();
-            if (wallet != null) save.gold = wallet.Gold;
-            if (shop != null) shop.Capture(save);
-            SaveSystem.Save(save);
+            SaveSystem.TryUpdate(save =>
+            {
+                if (wallet != null) save.gold = wallet.Gold;
+                potions?.Capture(save);
+            });
 
             GameManager.Instance?.SetState(GameState.GameOver);
             OnStageFailed?.Invoke();

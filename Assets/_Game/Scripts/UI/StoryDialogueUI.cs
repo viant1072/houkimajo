@@ -12,12 +12,14 @@ namespace Houkimajo.UI
         private Text speakerText;
         private Text lineText;
         private Font font;
+        private GameState resumeState;
 
         internal IEnumerator Read((string speaker, string line)[] lines)
         {
             while (GameManager.Instance.CurrentState == GameState.Shop || GameManager.Instance.CurrentState == GameState.Paused)
                 yield return null;
-            if (GameManager.Instance.CurrentState != GameState.Playing) yield break;
+            resumeState = GameManager.Instance.CurrentState;
+            if (resumeState != GameState.Playing && resumeState != GameState.ChestApproach) yield break;
             if (overlay == null) Build();
             GameManager.Instance.SetState(GameState.Dialogue);
             overlay.SetActive(true);
@@ -50,7 +52,7 @@ namespace Houkimajo.UI
         {
             if (overlay != null) overlay.SetActive(false);
             if (GameManager.Instance != null && GameManager.Instance.CurrentState == GameState.Dialogue)
-                GameManager.Instance.SetState(GameState.Playing);
+                GameManager.Instance.SetState(resumeState);
         }
 
         private void OnDisable() => Close();

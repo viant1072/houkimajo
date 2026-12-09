@@ -10,7 +10,9 @@ namespace Houkimajo.Systems
         Paused,
         GameOver,
         Victory,
-        Dialogue
+        Dialogue,
+        ChestApproach,
+        Merchant
     }
 
     /// <summary>

@@ -1,0 +1,26 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3ab323d8808f5c60b7ca5698b7dbe954, type: 3}
+  m_Name: item_accessory_s
+  m_EditorClassIdentifier: 
+  id: item_accessory_s
+  displayName: "Ph\u1EE5 ki\u1EC7n B\u1EA1c"
+  slot: 5
+  rarity: 1
+  baseModifiers:
+  - stat: 6
+    value: 0.03
+  - stat: 7
+    value: 0.015
+  icon: {fileID: -7452714642590156982, guid: 075cfcddd5881474b85354082dfe2dd3, type: 3}
+  price: 250
+  visualPrefab: {fileID: 0}

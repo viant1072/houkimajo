@@ -27,6 +27,7 @@ namespace Houkimajo.Bullets
         private Vector2 direction;
         private float speed;
         private int damage;
+        private HitKind hitKind;
         private bool isPlayerBullet;
         private BulletPool ownerPool;
         private SpriteRenderer bodyRenderer;
@@ -101,12 +102,14 @@ namespace Houkimajo.Bullets
         public float LocalSpeedScale { get; set; } = 1f;
 
         /// <param name="damageOverride">Sát thương của viên này; âm = dùng defaultDamage của prefab.</param>
-        public void Launch(Vector2 dir, float spd, bool playerOwned = false, int damageOverride = -1)
+        public void Launch(Vector2 dir, float spd, bool playerOwned = false, int damageOverride = -1,
+            HitKind hitKind = HitKind.Physical)
         {
             direction = dir.normalized;
             speed = spd;
             isPlayerBullet = playerOwned;
             damage = damageOverride >= 0 ? damageOverride : defaultDamage;
+            this.hitKind = hitKind;
             SetAppearance(null, defaultTint);
             transform.localRotation = defaultRotation;
 
@@ -183,7 +186,7 @@ namespace Houkimajo.Bullets
             {
                 if (other.TryGetComponent<PlayerHealth>(out var playerHealth))
                 {
-                    playerHealth.TakeHit();
+                    playerHealth.TakeHit(hitKind);
                     ReturnToPool();
                 }
             }

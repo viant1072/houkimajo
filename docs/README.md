@@ -14,6 +14,9 @@ Thư mục chứa spec kỹ thuật, viết trước khi triển khai code cho t
   - `skills.md` ↔ `Scripts/Skills/`
   - `progression.md` ↔ `Scripts/Progression/`
 - Thêm module code mới → thêm file spec mới cùng tên, theo cùng template.
+- `spec/` chứa spec theo **tính năng**, lớn hơn một mục trong file module:
+  - [`spec/item-and-gacha.md`](spec/item-and-gacha.md): trang bị có độ hiếm, gậy phép, tinh
+    linh, gacha, rương boss, map thương nhân (thuộc `Scripts/Progression/`).
 - Mỗi file theo khung 4 mục: **Goal / Requirements / Non-goals / Open questions**.
 - Spec viết trước khi code thay đổi lớn; code nhỏ/fix bug không bắt buộc phải có spec.
 

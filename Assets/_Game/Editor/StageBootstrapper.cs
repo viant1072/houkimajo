@@ -11,6 +11,7 @@ using Houkimajo.Boss;
 using Houkimajo.Bullets;
 using Houkimajo.Enemies;
 using Houkimajo.Player;
+using Houkimajo.Progression;
 using Houkimajo.Systems;
 using Houkimajo.UI;
 
@@ -34,6 +35,7 @@ namespace Houkimajo.EditorTools
         private const string EnemyPrefabDir = "Assets/_Game/Prefabs/Enemies";
         internal const string MainMenuPath = "Assets/_Game/Scenes/MainMenu.unity";
         private const string GameplayPath = "Assets/_Game/Scenes/Stage01.unity";
+        private const string MerchantPath = "Assets/_Game/Scenes/Merchant.unity";
 
         [MenuItem("Houkimajo/Setup Stages + Main Menu (3 màn, quái, menu chính)")]
         public static void SetupFromMenu()
@@ -256,11 +258,11 @@ namespace Houkimajo.EditorTools
 
             // ---- Màn ----
             var stage1 = Stage("Stage_01", "stage_01", "Rừng Đêm", new[] { s1w1, s1w2 },
-                s1Phases, 1000, Color.white, 100);
+                s1Phases, 1000, Color.white, "Chest_01");
             var stage2 = Stage("Stage_02", "stage_02", "Đầm Lầy Bí Ngô", new[] { s2w1, s2w2, s2w3 },
-                s2Phases, 1600, new Color(1f, 0.65f, 0.35f), 200);
+                s2Phases, 1600, new Color(1f, 0.65f, 0.35f), "Chest_02");
             var stage3 = Stage("Stage_03", "stage_03", "Tháp Phù Thuỷ", new[] { s3w1, s3w2, s3w3 },
-                s3Phases, 2400, new Color(0.55f, 0.75f, 1f), 400);
+                s3Phases, 2400, new Color(0.55f, 0.75f, 1f), "Chest_03");
 
             string catalogPath = $"{StageDir}/StageCatalog.asset";
             var catalog = AssetDatabase.LoadAssetAtPath<StageCatalogSO>(catalogPath);
@@ -387,7 +389,7 @@ namespace Houkimajo.EditorTools
         }
 
         private static StageSO Stage(string assetName, string id, string stageName, WaveSO[] waves,
-            List<BossPhaseSO> phases, int bossHP, Color bossTint, int clearGold)
+            List<BossPhaseSO> phases, int bossHP, Color bossTint, string chestName)
         {
             string path = $"{StageDir}/{assetName}.asset";
             var existing = AssetDatabase.LoadAssetAtPath<StageSO>(path);
@@ -400,7 +402,7 @@ namespace Houkimajo.EditorTools
             stage.bossPhases = phases;
             stage.bossMaxHP = bossHP;
             stage.bossTint = bossTint;
-            stage.clearGold = clearGold;
+            stage.chest = AssetDatabase.LoadAssetAtPath<ChestSO>($"Assets/_Game/Data/Progression/{chestName}.asset");
             AssetDatabase.CreateAsset(stage, path);
             return stage;
         }
@@ -409,7 +411,7 @@ namespace Houkimajo.EditorTools
         // Scene menu chính + Build Settings
         // =====================================================================
 
-        /// <summary>Tạo scene MainMenu (nếu chưa có) + đặt Build Settings = [MainMenu, Stage01].
+        /// <summary>Tạo scene MainMenu nếu chưa có và cập nhật danh sách scene.
         /// Gọi cả từ Setup/Rebuild Playtest Scene, để không ai quên bước này.</summary>
         internal static void BuildMainMenuScene()
         {
@@ -436,6 +438,7 @@ namespace Houkimajo.EditorTools
             {
                 new EditorBuildSettingsScene(MainMenuPath, true),
                 new EditorBuildSettingsScene(GameplayPath, true),
+                new EditorBuildSettingsScene(MerchantPath, true),
             };
         }
 
@@ -475,9 +478,10 @@ namespace Houkimajo.EditorTools
 
             var continueButton = CreateButton(canvasGo.transform, "ContinueButton", "Chơi tiếp", new Vector2(0f, 10f), out var continueLabel);
             var newGameButton = CreateButton(canvasGo.transform, "NewGameButton", "Bắt đầu", new Vector2(0f, -100f), out var newGameLabel);
+            var merchantButton = CreateButton(canvasGo.transform, "MerchantButton", "Thương nhân", new Vector2(0f, -210f), out _);
 
             var progress = SceneBootstrapper.CreateHudText(canvasGo.transform, "ProgressText", "",
-                TextAnchor.MiddleCenter, new Vector2(0.5f, 0.5f), new Vector2(0f, -210f));
+                TextAnchor.MiddleCenter, new Vector2(0.5f, 0.5f), new Vector2(0f, -320f));
             progress.fontSize = 26;
             progress.color = new Color(0.8f, 0.8f, 0.9f);
             progress.rectTransform.sizeDelta = new Vector2(1200f, 40f);
@@ -496,11 +500,12 @@ namespace Houkimajo.EditorTools
             menuSO.FindProperty("continueLabel").objectReferenceValue = continueLabel;
             menuSO.FindProperty("newGameButton").objectReferenceValue = newGameButton;
             menuSO.FindProperty("newGameLabel").objectReferenceValue = newGameLabel;
+            menuSO.FindProperty("merchantButton").objectReferenceValue = merchantButton;
             menuSO.FindProperty("progressText").objectReferenceValue = progress;
             menuSO.ApplyModifiedPropertiesWithoutUndo();
         }
 
-        private static Button CreateButton(Transform parent, string name, string label, Vector2 position, out Text labelText)
+        internal static Button CreateButton(Transform parent, string name, string label, Vector2 position, out Text labelText)
         {
             var go = DefaultControls.CreateButton(new DefaultControls.Resources());
             go.name = name;

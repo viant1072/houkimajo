@@ -1,0 +1,62 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c100ee4a8f3e5746a6fd46f7dcd115e1, type: 3}
+  m_Name: ProgressionCatalog
+  m_EditorClassIdentifier: 
+  starterStaff: {fileID: 11400000, guid: 00f2518b89f35db7b115a4179adceee2, type: 2}
+  items:
+  - {fileID: 11400000, guid: 3490798ca3f55de8beeaf60856ced388, type: 2}
+  - {fileID: 11400000, guid: 15970dd725c85152991b057b29ad5efa, type: 2}
+  - {fileID: 11400000, guid: 07938ef28d5d5f03bb2ba5864ffa48dc, type: 2}
+  - {fileID: 11400000, guid: 7d0ebbe4bac951ec9b9b0da541903606, type: 2}
+  - {fileID: 11400000, guid: 00f4326cecc1561da6f1c09268543aea, type: 2}
+  - {fileID: 11400000, guid: e66d5bb53c1f581cac1ff7fc65a42bba, type: 2}
+  - {fileID: 11400000, guid: af58858a1af45edcb7dcb2fd3a217ac1, type: 2}
+  - {fileID: 11400000, guid: aa10537e9c875ab99813de322411d682, type: 2}
+  - {fileID: 11400000, guid: ac1ee65b047d5851b8919f9f8848d73d, type: 2}
+  - {fileID: 11400000, guid: e7199306dce45a26997d16b8c78b6da5, type: 2}
+  - {fileID: 11400000, guid: 3dd7f534d5665e1f846f0a0c7b7e1759, type: 2}
+  - {fileID: 11400000, guid: 08da6c46cda15b9d9d138e43bbafb5c4, type: 2}
+  - {fileID: 11400000, guid: 0e88afd2f2ed523dbb07169b56e0882c, type: 2}
+  - {fileID: 11400000, guid: 7ef5fe04c0805ddcb88b2425ffc60ece, type: 2}
+  - {fileID: 11400000, guid: 55d11910328559a18255b2382c992a03, type: 2}
+  - {fileID: 11400000, guid: bd5c624953b15883820c9c7690e01c4f, type: 2}
+  - {fileID: 11400000, guid: 4753206a2bc25a42b1e4ff0719babbfb, type: 2}
+  - {fileID: 11400000, guid: a7b6c5f02e9f567c8164207acb339b1d, type: 2}
+  - {fileID: 11400000, guid: 33b49cbb848653e0af1d0de934f36b53, type: 2}
+  - {fileID: 11400000, guid: 57e5f46e57f3514aa6f10a922d8963f7, type: 2}
+  - {fileID: 11400000, guid: af21337cb6125b93970d147262cf370b, type: 2}
+  - {fileID: 11400000, guid: 2c3163077c25501eb129b6e0d141d11b, type: 2}
+  - {fileID: 11400000, guid: f813ca65567051c993e60bba8e81f6b1, type: 2}
+  - {fileID: 11400000, guid: 86ae76500bd355d08c86615b77d0f630, type: 2}
+  - {fileID: 11400000, guid: 1ae06c09b461528ca1352d378a412da9, type: 2}
+  - {fileID: 11400000, guid: f3b898c8498d591ea3ef0763c3901c43, type: 2}
+  - {fileID: 11400000, guid: 1508c5e36dc85884bc5b23c87a3725c3, type: 2}
+  - {fileID: 11400000, guid: 6e7d2844589a5941b28ac303b323bbd3, type: 2}
+  - {fileID: 11400000, guid: 00f2518b89f35db7b115a4179adceee2, type: 2}
+  - {fileID: 11400000, guid: b46548eb43ac59c58706f272c4fbe383, type: 2}
+  - {fileID: 11400000, guid: d45b10dbb9035fe4bde32d8da2a5eafd, type: 2}
+  - {fileID: 11400000, guid: 24e935ab269158a9a14f6da6637c9b66, type: 2}
+  - {fileID: 11400000, guid: 41398841bd1451859dd8a1d88f747aae, type: 2}
+  - {fileID: 11400000, guid: 11714b57907b592fbe93654bfac06902, type: 2}
+  rarities:
+  - {fileID: 11400000, guid: e7db6ec5ca6252a9afe32a66624197bd, type: 2}
+  - {fileID: 11400000, guid: 87b13a411d34578a88c3703e0deefd24, type: 2}
+  - {fileID: 11400000, guid: 6fff5a24e6de58bebd684ec65790f859, type: 2}
+  - {fileID: 11400000, guid: 44a6da22b7665cbebce2115032b018a7, type: 2}
+  gacha: {fileID: 11400000, guid: 9e72a08ac6d4590b94a261c541871c28, type: 2}
+  stonePrice: 200
+  stoneStockLimit: 5
+  potionPrice: 60
+  potionMaxStack: 9
+  statGrowthPerLevel: 0.06
+  upgradeBaseGold: 30

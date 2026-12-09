@@ -25,8 +25,17 @@ namespace Houkimajo.Player
         public BasicAttackSO Attack => basicAttack;
         public int AttackLevel => basicAttack != null ? Mathf.Clamp(attackLevel, 1, Mathf.Max(1, basicAttack.MaxLevel)) : 1;
         public float CooldownRemaining => Mathf.Max(0f, cooldownTimer);
-        public float CooldownTotal => CurrentData != null ? Mathf.Max(0.02f, CurrentData.fireInterval) : Mathf.Max(0.02f, fireRate);
-        public int CurrentDamage => CurrentData != null ? CurrentData.damage : bulletDamage;
+        public float CooldownTotal => Mathf.Max(0.02f, (CurrentData?.fireInterval ?? fireRate) / fireRateMultiplier);
+        public int CurrentDamage
+        {
+            get
+            {
+                int profileDamage = CurrentData?.damage ?? bulletDamage;
+                if (!stats.HasValue)
+                    return profileDamage;
+                return profileOverride ? stats.Value.BulletDamageForBase(profileDamage) : stats.Value.BulletDamage;
+            }
+        }
         public float CurrentBulletSpeed => CurrentData != null ? CurrentData.bulletSpeed : bulletSpeed;
         private BasicAttackLevelData CurrentData => basicAttack != null ? basicAttack.GetLevel(AttackLevel) : null;
 
@@ -35,7 +44,7 @@ namespace Houkimajo.Player
 
         [SerializeField] private float bulletSpeed = 12f;
 
-        [Tooltip("Sát thương mỗi viên. Sau này sẽ lấy từ PlayerStats (trang bị, level)")]
+        [Tooltip("Sát thương mỗi viên ở scene thử chưa có PlayerStats.")]
         [SerializeField] private int bulletDamage = 10;
 
         [Tooltip("Khoảng cách từ tâm player tới điểm đạn xuất hiện, theo hướng ngắm")]
@@ -51,6 +60,9 @@ namespace Houkimajo.Player
         private bool requireRelease;
         private PlayerFlightAnimation flightAnimation;
         private PlayerCastingOrb castingOrb;
+        private PlayerStatValues? stats;
+        private float fireRateMultiplier = 1f;
+        private bool profileOverride;
 
         private void Awake()
         {
@@ -91,6 +103,7 @@ namespace Houkimajo.Player
         public void EquipAttack(BasicAttackSO profile, int level = 1)
         {
             basicAttack = profile;
+            profileOverride = true;
             attackLevel = profile != null ? Mathf.Clamp(level, 1, Mathf.Max(1, profile.MaxLevel)) : 1;
             cooldownTimer = 0f;
             OnAttackChanged?.Invoke();
@@ -99,8 +112,18 @@ namespace Houkimajo.Player
         public void SetAttackLevel(int level)
         {
             attackLevel = basicAttack != null ? Mathf.Clamp(level, 1, Mathf.Max(1, basicAttack.MaxLevel)) : 1;
+            profileOverride = true;
             // Nâng cấp không cho bắn thêm ngay để tránh reset nhịp liên tục từ UI.
             cooldownTimer = Mathf.Min(cooldownTimer, CooldownTotal);
+            OnAttackChanged?.Invoke();
+        }
+
+        public void ApplyStats(PlayerStatValues values)
+        {
+            float previousCooldown = CooldownTotal;
+            stats = values;
+            fireRateMultiplier = Mathf.Max(0.01f, 1f + values.FireRatePercent);
+            cooldownTimer *= CooldownTotal / previousCooldown;
             OnAttackChanged?.Invoke();
         }
 

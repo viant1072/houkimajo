@@ -1,0 +1,27 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a07d46a801745e5b8ef84d61d6d934aa, type: 3}
+  m_Name: staff_light
+  m_EditorClassIdentifier: 
+  id: staff_light
+  displayName: "G\u1EADy \xC1nh S\xE1ng"
+  slot: 0
+  rarity: 3
+  baseModifiers:
+  - stat: 12
+    value: 2
+  icon: {fileID: -1464674638884886040, guid: 28227ecfa520cc14a9ca4ec468f4f868, type: 3}
+  price: 0
+  visualPrefab: {fileID: 0}
+  qSkill: {fileID: 11400000, guid: 547949890568a934a8a9691c897f9cb3, type: 2}
+  eSkill: {fileID: 11400000, guid: 0c173d6f01025394dbc25296868ad48e, type: 2}
+  rSkill: {fileID: 11400000, guid: f319a695ee1c9c04b9fd2098c3b1c0e6, type: 2}

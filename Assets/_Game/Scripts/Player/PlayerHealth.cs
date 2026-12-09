@@ -1,4 +1,6 @@
 using System;
+using Houkimajo.Bullets;
+using Houkimajo.Systems;
 using UnityEngine;
 
 namespace Houkimajo.Player
@@ -16,6 +18,8 @@ namespace Houkimajo.Player
         [SerializeField, Min(1), Tooltip("HP mất mỗi hit đạn hoặc chạm quái")]
         private int hitDamage = 20;
         private int currentHP;
+        private float armor;
+        private float magicResistance;
 
         [Tooltip("Thời gian bất tử sau khi trúng đạn (giây)")]
         [SerializeField] private float invincibilityDuration = 2f;
@@ -48,7 +52,13 @@ namespace Houkimajo.Player
 
         public void TakeHit()
         {
-            if (IsInvincible || currentHP <= 0) return;
+            TakeHit(HitKind.Physical);
+        }
+
+        public void TakeHit(HitKind kind)
+        {
+            if (IsInvincible || currentHP <= 0 || GameManager.Instance?.CurrentState == GameState.ChestApproach)
+                return;
             if (ShieldHits > 0)
             {
                 shieldHits--;
@@ -57,7 +67,7 @@ namespace Houkimajo.Player
                 return;
             }
 
-            currentHP = Mathf.Max(0, currentHP - Mathf.Max(1, hitDamage));
+            currentHP = Mathf.Max(0, currentHP - DamageAfterDefense(hitDamage, kind, armor, magicResistance));
             OnHPChanged?.Invoke(currentHP, maxHP);
 
             if (currentHP <= 0)
@@ -68,6 +78,25 @@ namespace Houkimajo.Player
             {
                 hitInvincibleUntil = Time.time + invincibilityDuration;
             }
+        }
+
+        public static int DamageAfterDefense(int damage, HitKind kind, float armor, float magicResistance)
+        {
+            const float maximumReduction = 0.60f;
+            float reduction = armor + (kind == HitKind.Magic ? magicResistance : 0f);
+            return Mathf.Max(1, Mathf.RoundToInt(damage * (1f - Mathf.Clamp(reduction, 0f, maximumReduction))));
+        }
+
+        public void ApplyStats(PlayerStatValues stats)
+        {
+            armor = stats.Armor;
+            magicResistance = stats.MagicResistance;
+            int previousMax = maxHP;
+            maxHP = stats.MaxHP;
+            if (currentHP > 0)
+                currentHP = Mathf.Clamp(currentHP + maxHP - previousMax, 1, maxHP);
+            if (maxHP != previousMax)
+                OnHPChanged?.Invoke(currentHP, maxHP);
         }
 
         /// <summary>Hồi HP cho nhân vật còn sống; trả lượng hồi thực tế sau khi kẹp max.</summary>

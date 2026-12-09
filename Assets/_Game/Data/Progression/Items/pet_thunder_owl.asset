@@ -1,0 +1,26 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f934a9fad1655df19a941f6596a70510, type: 3}
+  m_Name: pet_thunder_owl
+  m_EditorClassIdentifier: 
+  id: pet_thunder_owl
+  displayName: "C\xFA s\u1EA5m s\xE9t"
+  slot: 8
+  rarity: 3
+  baseModifiers:
+  - stat: 5
+    value: 0.03
+  - stat: 7
+    value: 0.02
+  icon: {fileID: -4765792307955815543, guid: 4eec1ac951d1a8349a1f92187c02fc5b, type: 3}
+  price: 0
+  visualPrefab: {fileID: 4373957667195562301, guid: 9f09bd63e914ec04b9297ceea5a3add7, type: 3}

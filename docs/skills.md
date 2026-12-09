@@ -4,10 +4,15 @@
 
 ## Goal
 
-Cho cô phù thủy 3 ô skill **Q / E / R**, mỗi ô có một "kho" skill riêng để chọn. Người
-chơi mở khoá skill khi lên cấp, đổi skill giữa các skill đã mở ở màn shop, và nâng
-cấp skill bằng vàng. Mục tiêu: mỗi người có một bộ skill khác nhau, tạo chiều sâu
-build kiểu RPG mà vẫn giữ chất né đạn của bullet-hell.
+Cho cô phù thủy 3 ô skill **Q / E / R**. Bộ skill **đi theo gậy phép đang cầm**: mỗi gậy
+mang sẵn 3 skill (Q/E/R), cấp skill tăng theo cấp gậy. Đổi gậy ở map thương nhân là đổi
+lối chơi. Mục tiêu: mỗi gậy là một build rõ ràng, tạo chiều sâu RPG mà vẫn giữ chất né
+đạn của bullet-hell.
+
+> **Thay đổi 08/12/2026:** mô hình "mở khoá skill qua thẻ lên cấp, lắp từng ô, nâng cấp
+> bằng vàng" bị thay bằng skill theo gậy, theo
+> [`spec/item-and-gacha.md`](spec/item-and-gacha.md), mục 3. Code hiện tại vẫn là
+> `SkillLoadout` cấu hình tay + nâng cấp bằng vàng cho tới khi làm mốc gậy phép.
 
 ## Requirements
 
@@ -240,15 +245,31 @@ Ký hiệu `a → b` nghĩa là giá trị ở Lv1 → Lv5, các cấp giữa t�
 
 ### 6. Mở khoá & nâng cấp
 
-- **Ô Q** mở từ đầu, tặng sẵn Tên Lửa Ma Thuật. **Ô E** mở ở **Lv3**, **ô R** ở **Lv6**.
-  Tới mốc thì thẻ lên cấp đầu tiên chắc chắn là chọn skill cho ô vừa mở (xem
-  [`progression.md`](progression.md)).
-- Các skill khác trong kho được mở dần qua thẻ lên cấp.
-- Giá nâng cấp (vàng): Lv2 **100** · Lv3 **250** · Lv4 **500** · Lv5 **1000**.
-  Skill ultimate đắt gấp 1.5 lần.
-- Skill đã nâng cấp giữ nguyên cấp khi tháo ra lắp lại, nên đổi build không bị phạt.
+**Kế hoạch mới (08/12/2026):** skill có được nhờ **gậy phép**, không mở bằng thẻ lên cấp:
+
+| Gậy | Q | E | R |
+|---|---|---|---|
+| Gậy Ánh Sáng (tặng lúc bắt đầu) | Tên Lửa Ma Thuật | Khiên Phép | Tia Sao Băng |
+| Gậy Sấm Sét | Sét Lan | Dịch Chuyển | Ngưng Đọng |
+| Gậy Lửa | Cầu Lửa | Hoá Giải | Mưa Thiên Thạch |
+| *Gậy Băng (để sau)* | *Mưa Băng Tiễn* | *Đồng Hồ Cát* | *Triệu Hồi Linh Thú* |
+
+- Cấp skill = theo cấp gậy: gậy Lv 1 / 6 / 12 / 18 / 24 → skill Lv 1 / 2 / 3 / 4 / 5 *(đề xuất)*.
+  Gậy chỉ có từ gacha, trừ gậy ánh sáng được tặng sẵn. Nâng cấp gậy bằng vàng + mảnh.
+- `StaffSO` tham chiếu 3 `SkillSO`; `SkillLoadout` nạp từ gậy đang lắp. `SkillSO` vẫn giữ
+  dữ liệu cấp 1–5, còn `upgradeCost` chỉ dùng để hoàn vàng khi chuyển save v3 → v4.
+- F1/F2/F3 (Editor) vẫn đổi skill tạm để test, không lưu.
+
+**Mô hình cũ (code hiện tại, sẽ bỏ):**
+
+- ~~Ô Q mở từ đầu, ô E ở Lv3, ô R ở Lv6; skill khác mở qua thẻ lên cấp.~~
+- Giá nâng cấp (vàng) đang chạy: Lv2 **100** · Lv3 **250** · Lv4 **500** · Lv5 **1000**,
+  skill ultimate đắt gấp 1.5 lần. Bảng giá này dùng để hoàn vàng khi migrate.
 
 ### 7. Gợi ý build (để kiểm tra các skill có hợp nhau không)
+
+> Với skill theo gậy, các build dưới đây chỉ còn dùng để test bằng F1–F3. Build chính thức
+> là 3 bộ gậy ở mục 6.
 
 | Build | Q | E | R | Lối chơi |
 |---|---|---|---|---|
@@ -327,7 +348,7 @@ sẵn asset skill và gắn `SkillCaster`.
   Q/E/R, **F4** nạp đầy năng lượng R, **F5** tăng cấp tất cả skill thêm 1. Nhờ vậy
   test skill được trước khi có shop.
 - Trước giai đoạn 3 (Progression), loadout cấu hình tay trong Inspector. Sau đó
-  `Progression` sẽ nạp loadout từ file save.
+  `Progression` sẽ nạp loadout từ **gậy phép đang lắp** trong save.
 
 ## Non-goals
 

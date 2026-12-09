@@ -8,11 +8,13 @@ namespace Houkimajo.Systems
     public static class GameSession
     {
         public static int CurrentStageIndex { get; set; }
+        public static int MerchantFromStageIndex { get; set; } = -1;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         private static void ResetSession()
         {
             CurrentStageIndex = 0;
+            MerchantFromStageIndex = -1;
         }
     }
 }

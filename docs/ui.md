@@ -5,7 +5,8 @@
 ## Goal
 
 Hiển thị đủ thông tin để người chơi ra quyết định trong lúc né đạn (HP/MP, hồi chiêu,
-năng lượng ultimate) mà không che arena, và cung cấp màn shop để quản lý skill/đồ.
+năng lượng ultimate) mà không che arena, và cung cấp giao diện thương nhân (cửa hàng,
+gacha, trang bị) để quản lý đồ giữa các màn.
 
 ## Requirements
 
@@ -23,7 +24,9 @@ năng lượng ultimate) mà không che arena, và cung cấp màn shop để qu
   Tông mực tím/vàng cổ, thanh nền cao 76 px ở thiết kế 1280; avatar khoảng 106 px
   (giảm 40% so với bản 176 px), ô skill khoảng 59 px; HP/MP co còn 80%.
   Toàn bộ bám safe area, co đồng đều khi cửa sổ hẹp và giãn chiều ngang khi rộng.
-  Pet hiện để trống vì chưa có hệ thống pet trang bị.
+  Pet hiện để trống vì chưa có hệ thống pet trang bị. Theo kế hoạch, ô này sẽ hiện icon
+  tinh linh đang mang ([`spec/item-and-gacha.md`](spec/item-and-gacha.md), mục 4).
+- Kế hoạch: icon/tên Q/E/R lấy từ gậy phép đang lắp. Cấp La Mã I–V suy ra từ cấp gậy.
 - Camera gameplay chừa dải HUD đặc phía dưới; avatar nhô vào mép vùng chơi như mẫu.
 - Giữ icon, tên nhỏ có bóng, nhãn thuộc tính, phím và cấp số La Mã (I–V).
   Vòng hồi/số giây luôn nằm trong huy hiệu; cơ chế cooldown/nâng cấp không đổi.
@@ -42,6 +45,13 @@ năng lượng ultimate) mà không che arena, và cung cấp màn shop để qu
   string mới (chỉ đổi số khi giây nguyên thay đổi).
 
 ### Màn Shop
+
+> **Kế hoạch 08/12/2026:** shop chuyển sang **map thương nhân** (scene `Merchant`), vào
+> sau khi mở rương boss hoặc từ menu chính. Bỏ phím B và shop đầu stage. Giao diện thương
+> nhân có 3 tab **Cửa hàng / Gacha / Trang bị**, mở bằng F khi đứng gần NPC, Escape đóng.
+> Tab Nâng cấp Q/E/R bằng vàng bị bỏ, thay bằng nâng cấp đồ ở tab Trang bị. Chi tiết trong
+> [`spec/item-and-gacha.md`](spec/item-and-gacha.md), mục 8–9. Phần dưới đây mô tả
+> prototype **đang chạy**. Khi chuyển sang thương nhân thì giữ phong cách mỹ thuật sổ phép.
 
 - Mỹ thuật cửa hàng theo sổ phép tím: bìa chuyển sắc, góc vát, viền vàng cổ mảnh,
   trăng/sao và huy hiệu đồng bộ HUD. Hai bảng là hai trang sổ, ô trống khắc chìm,
@@ -62,6 +72,22 @@ năng lượng ultimate) mà không che arena, và cung cấp màn shop để qu
 - Chưa có trang bị, MP potion, checkpoint shop hay inventory nhiều loại. Các phần
   mở rộng và chỉ số item đề xuất nằm trong `progression.md`; giữ bố cục ba loại/hai
   bảng này khi thêm nội dung. Thẻ XP/mở khóa skill để giai đoạn progression sau.
+
+### Thương nhân, gacha, rương (kế hoạch)
+
+- **Tab Gacha:** số đá phép hiện có, bộ đếm pity ("còn n lượt chắc chắn ra SSS"), nút
+  Quay x1 / x10 (khóa khi thiếu đá), bảng tỉ lệ. Kết quả lật thẻ theo khung độ hiếm, đồ
+  trùng ghi "+n mảnh". Hiệu ứng có nút bỏ qua, chạy bằng thời gian unscaled.
+- **Tab Trang bị:** dùng lại bố cục bảng nhân vật ở mục "Tạm dừng và kho đồ" (chỉ số trái,
+  avatar + 8 ô + pet + Q/E/R "+n" ở giữa, lưới 5 cột Tất cả/Trang bị/Túi đồ bên phải),
+  theo wireframe trong spec item-and-gacha mục 9. Thêm các nút Lắp / Tháo / Nâng cấp, so
+  sánh trước/sau. Trong trận (menu pause) chỉ xem, **không cho đổi đồ** (chốt). Ô trống cạnh ô pet
+  chưa có công dụng, chỉ chừa chỗ.
+  Nút bị khóa phải hiện lý do. Khung: A đồng · S bạc · SR tím · SSS vàng.
+- **Bảng mở rương** sau boss: rương mở ra, liệt kê vàng/đá/đồ (đồ trùng ghi mảnh), nút
+  **Nhận** để sang thương nhân.
+- Trong map thương nhân: gợi ý "F — Nói chuyện" khi đứng gần NPC; hai cổng ra là "Màn
+  tiếp theo" và "Về menu".
 ### Menu chính (scene `MainMenu`)
 
 - Chưa có save: **Bắt đầu** vào màn 1, nút **Chơi tiếp** bị khóa.
@@ -69,6 +95,8 @@ năng lượng ultimate) mà không che arena, và cung cấp màn shop để qu
   trình)** vào lại màn 1.
 - Bấm **Enter** để Chơi tiếp nếu có save hoặc Bắt đầu nếu chưa có save.
 - Dòng nhỏ phía dưới: số vàng đang có, số màn đã qua.
+- Kế hoạch: thêm nút **Thương nhân** để vào scene `Merchant` mà không cần đánh boss.
+  Kho đá phép không làm mới khi vào bằng đường này.
 - Dùng `EventSystem` + `InputSystemUIInputModule` (Input System mới) — **không** dùng
   `StandaloneInputModule` vì xung đột với Input System.
 

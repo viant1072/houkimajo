@@ -20,6 +20,19 @@ namespace Houkimajo.Player
         public event Action OnGraze;
 
         public int GrazeCount { get; private set; }
+        private CircleCollider2D zone;
+        private float baseRadius;
+
+        private void Awake()
+        {
+            zone = GetComponent<CircleCollider2D>();
+            baseRadius = zone.radius;
+        }
+
+        public void ApplyStats(PlayerStatValues stats)
+        {
+            zone.radius = Mathf.Max(0f, baseRadius * (1f + stats.GrazeRadiusPercent));
+        }
 
         private void OnTriggerEnter2D(Collider2D other)
         {

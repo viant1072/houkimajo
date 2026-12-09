@@ -1,40 +1,35 @@
 using System;
 using System.IO;
-using System.Collections.Generic;
+using Houkimajo.Progression;
 using UnityEngine;
 
 namespace Houkimajo.Systems
 {
-    /// <summary>
-    /// Dữ liệu lưu menu, chuyển màn và túi Bình HP prototype; giai đoạn 3 sẽ thêm
-    /// level, XP, skill, đồ (xem docs/progression.md) — tăng <see cref="version"/> khi đổi cấu trúc.
-    /// </summary>
-    [Serializable]
-    public class SaveData
-    {
-        public int version = 3;
-
-        [Tooltip("Chỉ số màn cao nhất đã qua, -1 = chưa qua màn nào")]
-        public int highestStageCleared = -1;
-
-        public int gold;
-        public int hpPotionCount;
-        public float hpPotionCooldown;
-        public bool shopTestGoldSeeded;
-        public List<SkillUpgradeSave> skillUpgrades = new List<SkillUpgradeSave>();
-    }
-
     /// <summary>
     /// Đọc/ghi SaveData dạng JSON trong Application.persistentDataPath. Static vì chỉ có
     /// 1 slot save và cần dùng được ở cả menu lẫn màn chơi.
     /// </summary>
     public static class SaveSystem
     {
+        public const int CurrentVersion = 4;
         private const string FileName = "save.json";
 
         private static SaveData cached;
+        private static bool updating;
 
+#if UNITY_EDITOR
+        private static string editorValidationSavePath;
+        private static string FilePath => editorValidationSavePath ?? Path.Combine(Application.persistentDataPath, FileName);
+
+        /// <summary>Dùng file riêng cho kiểm tra Editor; truyền null để trả về file của người chơi.</summary>
+        public static void SetEditorValidationSavePath(string path)
+        {
+            editorValidationSavePath = path;
+            ResetCache();
+        }
+#else
         private static string FilePath => Path.Combine(Application.persistentDataPath, FileName);
+#endif
 
         public static bool HasSave => File.Exists(FilePath);
 
@@ -43,48 +38,69 @@ namespace Houkimajo.Systems
         {
             if (cached != null) return cached;
 
-            cached = new SaveData();
-            if (!HasSave) return cached;
+            var catalog = ProgressionService.Catalog;
+            if (!HasSave) return cached = ProgressionSaveMigration.Create(catalog);
 
             try
             {
-                var loaded = JsonUtility.FromJson<SaveData>(File.ReadAllText(FilePath));
-                if (loaded != null) cached = loaded;
-                if (cached.version < 2)
+                var json = File.ReadAllText(FilePath);
+                var loaded = JsonUtility.FromJson<SaveData>(json);
+                if (loaded == null) return cached = ProgressionSaveMigration.Create(catalog);
+                if (loaded.version < CurrentVersion)
                 {
-                    cached.hpPotionCount = 0;
-                    cached.hpPotionCooldown = 0f;
-                    cached.shopTestGoldSeeded = false;
-                    cached.version = 2;
+                    // Nếu ghi lỗi, lần đọc kế tiếp thử migrate lại từ cùng file gốc.
+                    ProgressionSaveMigration.Migrate(json, loaded, catalog);
+                    Save(loaded);
+                    return loaded;
                 }
-                if (cached.skillUpgrades == null) cached.skillUpgrades = new List<SkillUpgradeSave>();
-                if (cached.version < 3) cached.version = 3;
+
+                ProgressionSaveMigration.Normalize(loaded, catalog);
+                return cached = loaded;
             }
             catch (Exception exception)
             {
-                // File hỏng thì chơi tiếp bằng save mới, không làm crash game.
                 Debug.LogWarning($"[Save] Không đọc được save, dùng dữ liệu mới: {exception.Message}");
+                return cached = ProgressionSaveMigration.Create(catalog);
             }
-
-            return cached;
         }
 
         public static bool Save(SaveData data)
         {
-            cached = data;
+            if (data == null || data.version != CurrentVersion) return false;
             try
             {
                 string temporaryPath = FilePath + ".tmp";
-                Directory.CreateDirectory(Application.persistentDataPath);
+                Directory.CreateDirectory(Path.GetDirectoryName(FilePath));
                 File.WriteAllText(temporaryPath, JsonUtility.ToJson(data, true));
                 if (File.Exists(FilePath)) File.Replace(temporaryPath, FilePath, null);
                 else File.Move(temporaryPath, FilePath);
+                cached = data;
                 return true;
             }
             catch (Exception exception)
             {
                 Debug.LogWarning($"[Save] Không ghi được save: {exception.Message}");
                 return false;
+            }
+        }
+
+        /// <summary>Thay đổi bản sao, rồi chỉ công bố sau khi thay file thành công.</summary>
+        public static bool TryUpdate(Action<SaveData> update)
+        {
+            if (updating || update == null) return false;
+            updating = true;
+            try
+            {
+                var original = Load();
+                if (original.version != CurrentVersion) return false;
+                var candidate = JsonUtility.FromJson<SaveData>(JsonUtility.ToJson(original));
+                if (string.IsNullOrEmpty(candidate.pendingChest?.stageId)) candidate.pendingChest = null;
+                update(candidate);
+                return Save(candidate);
+            }
+            finally
+            {
+                updating = false;
             }
         }
 
@@ -107,6 +123,7 @@ namespace Houkimajo.Systems
         private static void ResetCache()
         {
             cached = null;
+            updating = false;
         }
     }
 }

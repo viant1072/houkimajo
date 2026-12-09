@@ -75,7 +75,11 @@ namespace Houkimajo.EditorTools
             pet.rectTransform.localScale = Vector3.one * 0.75f;
             pet.rectTransform.anchorMin = pet.rectTransform.anchorMax = Vector2.zero;
             Disc("PetEmpty", pet.transform, Vector2.zero, 50f, new Color(0.12f, 0.095f, 0.16f));
-            Label("PetLabel", pet.transform, Vector2.zero, new Vector2(44f, 18f), "PET", 10, new Color(0.5f, 0.45f, 0.56f));
+            var petLabel = Label("PetLabel", pet.transform, Vector2.zero, new Vector2(44f, 18f),
+                "PET", 10, new Color(0.5f, 0.45f, 0.56f));
+            var petIcon = Panel("PetIcon", pet.transform, Vector2.zero, new Vector2(46f, 46f), Color.white);
+            petIcon.preserveAspect = true;
+            petIcon.enabled = false;
 
             var center = Panel("SkillGroup", dock.transform, new Vector2(0f, StripHeight * 0.5f), new Vector2(328f, 80f), Color.clear);
             center.rectTransform.localScale = Vector3.one * 0.78f;
@@ -100,6 +104,7 @@ namespace Houkimajo.EditorTools
             if (bar == null) bar = barGo.AddComponent<SkillBarUI>();
             var barSO = new SerializedObject(bar);
             Set(barSO, "caster", caster); Set(barSO, "shooting", shooting); Set(barSO, "dockRoot", dock.rectTransform);
+            Set(barSO, "petLabel", petLabel); Set(barSO, "petIcon", petIcon);
             Set(barSO, "gameplayCamera", Camera.main);
             barSO.FindProperty("dockWidth").floatValue = DockWidth;
             barSO.FindProperty("stripHeight").floatValue = StripHeight;

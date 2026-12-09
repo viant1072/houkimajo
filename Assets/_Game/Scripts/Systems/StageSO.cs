@@ -3,17 +3,15 @@ using System.Collections.Generic;
 using UnityEngine;
 using Houkimajo.Boss;
 using Houkimajo.Enemies;
+using Houkimajo.Progression;
 
 namespace Houkimajo.Systems
 {
-    /// <summary>1 wave trong màn + có mở shop sau wave đó không.</summary>
+    /// <summary>Một wave thuộc màn chơi.</summary>
     [Serializable]
     public class StageWave
     {
         public WaveSO wave;
-
-        [Tooltip("Mở shop sau wave này (chưa dùng — shop làm ở giai đoạn 5)")]
-        public bool openShopAfter;
     }
 
     /// <summary>
@@ -50,7 +48,7 @@ namespace Houkimajo.Systems
         public float bossColliderRadius;
 
         [Header("Thưởng")]
-        [Tooltip("Vàng cộng thêm khi qua màn")]
-        public int clearGold = 100;
+        [Tooltip("Rương cố định rơi khi hạ boss của màn này")]
+        public ChestSO chest;
     }
 }

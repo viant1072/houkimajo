@@ -21,8 +21,13 @@ namespace Houkimajo.Player
         private Vector2 dashVelocity;
         private float dashTimeRemaining;
         private PlayerHealth health;
+        private float focusRatio;
 
-        private void Awake() { health = GetComponent<PlayerHealth>(); }
+        private void Awake()
+        {
+            health = GetComponent<PlayerHealth>();
+            focusRatio = normalSpeed > 0f ? focusSpeed / normalSpeed : 1f;
+        }
 
         public bool IsFocusMode { get; private set; }
 
@@ -34,8 +39,9 @@ namespace Houkimajo.Player
 
         private void Update()
         {
+            var state = GameManager.Instance?.CurrentState;
             if (Time.timeScale <= 0f || health.CurrentHP <= 0
-                || (GameManager.Instance != null && GameManager.Instance.CurrentState != GameState.Playing))
+                || (state.HasValue && state != GameState.Playing && state != GameState.ChestApproach))
             { MoveInput = Vector2.zero; IsFocusMode = false; return; }
             ReadInput();
 
@@ -53,6 +59,12 @@ namespace Houkimajo.Player
             }
 
             transform.position = ArenaBounds.Clamp((Vector2)transform.position + delta, edgeMargin);
+        }
+
+        public void ApplyStats(PlayerStatValues stats)
+        {
+            normalSpeed = stats.MoveSpeed;
+            focusSpeed = normalSpeed * focusRatio;
         }
 
         private void ReadInput()

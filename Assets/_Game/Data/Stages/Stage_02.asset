@@ -17,11 +17,8 @@ MonoBehaviour:
   background: {fileID: 21300000, guid: f1e14aa5be4d8cd47839cef58829ccff, type: 3}
   waves:
   - wave: {fileID: 11400000, guid: 2e5f389a9aa6c7b4c819d1f024816c4a, type: 2}
-    openShopAfter: 0
   - wave: {fileID: 11400000, guid: 423a66b4b650c5f4a80fbff8558674e8, type: 2}
-    openShopAfter: 0
   - wave: {fileID: 11400000, guid: 4391e7f46ddf90b4381ee82bd087fa26, type: 2}
-    openShopAfter: 0
   bossPhases:
   - {fileID: 11400000, guid: 0c9e5924ea6395e438e728f7d6a72e8b, type: 2}
   - {fileID: 11400000, guid: a2527efa3037ff546b31698da2397c59, type: 2}
@@ -36,4 +33,4 @@ MonoBehaviour:
   - {fileID: 21300006, guid: fdda663cfa7d4cdabffe684934ee14b9, type: 3}
   bossAnimationFramesPerSecond: 5
   bossColliderRadius: 0.52
-  clearGold: 200
+  chest: {fileID: 11400000, guid: 1f28d86d42e15b49ab8e0990671a376b, type: 2}

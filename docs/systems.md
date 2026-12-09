@@ -60,7 +60,14 @@ MainMenu ──Bắt đầu / Chơi tiếp / Chơi mới──▶ Stage01.unity 
   3. Hiện "BOSS!", bật boss với phase + HP của màn. Boss hạ → tắt boss, xoá đạn địch.
   4. Cộng `clearGold`, lưu, phát `OnStageCleared`, đợi rồi tự chuyển màn.
 - Boss nằm sẵn trong scene nhưng bị ẩn tới lúc tới lượt.
-- `openShopAfter` đã có trong dữ liệu nhưng **chưa dùng** — shop làm ở giai đoạn 5.
+- **Kế hoạch 08/12/2026** (theo [`spec/item-and-gacha.md`](spec/item-and-gacha.md), mục 7–8):
+  bước 4 đổi thành: boss hạ → tính và lưu phần thưởng `ChestSO` của màn → rơi rương tại chỗ
+  boss → người chơi chạm rương, mở bảng nhận thưởng → chuyển sang scene `Merchant` (không
+  tự chuyển màn nữa). `clearGold` gộp vào rương. Từ `Merchant` người chơi chọn màn tiếp theo
+  hoặc về menu.
+- `openShopAfter` đã có trong dữ liệu nhưng **chưa dùng**, và theo kế hoạch trên sẽ **bỏ**:
+  không còn shop giữa các wave. Có thể xoá trường này khi làm mốc rương/thương nhân;
+  nhớ kiểm tra lại các asset `StageSO`.
 
 ### Lưu game (bản tối thiểu)
 
@@ -74,7 +81,9 @@ MainMenu ──Bắt đầu / Chơi tiếp / Chơi mới──▶ Stage01.unity 
 
 - `SaveSystem` ghi JSON vào `Application.persistentDataPath/save.json`:
   `version`, `highestStageCleared` (-1 = chưa qua màn nào), `gold`.
-  Giai đoạn 3 sẽ mở rộng thêm level, XP, skill, đồ (xem `progression.md`).
+  Giai đoạn 3 sẽ mở rộng thêm level, XP, đồ (xem `progression.md`).
+- Save v4 (kế hoạch): đá phép, pity gacha, đồ sở hữu/cấp/mảnh, đồ đang lắp, tinh linh;
+  `skillUpgrades` của v3 được hoàn vàng rồi bỏ (spec item-and-gacha, mục 11).
 - **Chơi tiếp** = vào màn ngay sau màn cao nhất đã qua (đã phá đảo thì vào màn cuối).
 - **Chơi mới** = xoá save, vào màn 1.
 - Vàng: đầu màn nạp từ save vào `Wallet`; cuối màn (thắng hoặc thua) ghi lại.
@@ -83,6 +92,9 @@ MainMenu ──Bắt đầu / Chơi tiếp / Chơi mới──▶ Stage01.unity 
 
 - Enum: `MainMenu`, `Playing`, `Shop`, `Paused`, `GameOver`, `Victory`.
 - `Shop`, `Paused`, `GameOver`, `Victory` đều đặt `Time.timeScale = 0`.
+- Kế hoạch: `Shop` chỉ dùng trong scene `Merchant` (mở giao diện thương nhân), không còn
+  vào từ `Playing` bằng phím B. Bảng mở rương sau boss dùng trạng thái pause riêng hoặc
+  `Victory`, chốt khi triển khai.
 
 ### Score
 

@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using UnityEngine;
+using Houkimajo.Player;
 using Houkimajo.Systems;
 
 namespace Houkimajo.Enemies
@@ -17,6 +18,7 @@ namespace Houkimajo.Enemies
         private readonly List<Pickup> active = new List<Pickup>();
         private Transform player;
         private Wallet wallet;
+        private PlayerStats playerStats;
 
         private void Awake()
         {
@@ -38,6 +40,9 @@ namespace Houkimajo.Enemies
 
         public void SpawnGold(Vector2 position, int gold)
         {
+            if (playerStats == null && player != null)
+                playerStats = player.GetComponent<PlayerStats>();
+
             while (gold > 0)
             {
                 int amount = Mathf.Min(gold, maxGoldPerPickup);
@@ -54,7 +59,7 @@ namespace Houkimajo.Enemies
                 pickup.transform.position = position + Random.insideUnitCircle * 0.3f;
                 pickup.PoolIndex = active.Count;
                 active.Add(pickup);
-                pickup.Initialize(this, player, wallet, amount);
+                pickup.Initialize(this, player, wallet, amount, playerStats);
                 pickup.gameObject.SetActive(true);
             }
         }
@@ -63,6 +68,16 @@ namespace Houkimajo.Enemies
         public void AttractAll()
         {
             for (int i = 0; i < active.Count; i++) active[i].Attract();
+        }
+
+        /// <summary>Gom ngay các viên còn lại để số vàng trận được lưu cùng thưởng boss.</summary>
+        public void CollectAll()
+        {
+            int gold = 0;
+            while (active.Count > 0)
+                gold += active[active.Count - 1].DrainGold();
+            if (gold > 0 && wallet != null)
+                wallet.AddGold(gold);
         }
 
         public void Return(Pickup pickup)

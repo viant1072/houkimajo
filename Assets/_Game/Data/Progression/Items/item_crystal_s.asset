@@ -1,0 +1,26 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3ab323d8808f5c60b7ca5698b7dbe954, type: 3}
+  m_Name: item_crystal_s
+  m_EditorClassIdentifier: 
+  id: item_crystal_s
+  displayName: "Tinh th\u1EC3 B\u1EA1c"
+  slot: 7
+  rarity: 1
+  baseModifiers:
+  - stat: 10
+    value: 0.04
+  - stat: 11
+    value: 0.1
+  icon: {fileID: -5906750239576529237, guid: 7a8b6204f325a224d933252a8d905f48, type: 3}
+  price: 250
+  visualPrefab: {fileID: 5961211332448262665, guid: 1ae476003fc71774483bd28b214addb6, type: 3}

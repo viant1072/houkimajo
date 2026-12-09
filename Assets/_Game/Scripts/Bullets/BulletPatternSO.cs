@@ -29,6 +29,10 @@ namespace Houkimajo.Bullets
         [Tooltip("Thời gian giữa 2 lượt bắn (giây)")]
         public float fireInterval = 0.5f;
 
+        [Tooltip("Đạn Magic áp dụng thêm kháng phép của người chơi.")]
+        [SerializeField] private HitKind hitKind = HitKind.Magic;
+        public HitKind DamageKind => hitKind;
+
         [Tooltip("Góc xoay thêm mỗi lượt bắn, chỉ dùng cho kiểu Spiral")]
         public float rotationPerShot = 10f;
 
