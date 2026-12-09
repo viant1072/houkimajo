@@ -1,0 +1,27 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a07d46a801745e5b8ef84d61d6d934aa, type: 3}
+  m_Name: staff_fire
+  m_EditorClassIdentifier: 
+  id: staff_fire
+  displayName: "G\u1EADy L\u1EEDa"
+  slot: 0
+  rarity: 3
+  baseModifiers:
+  - stat: 12
+    value: 2
+  icon: {fileID: -8382222179124198799, guid: acf0495282f4bc9478bfc9c5eb144474, type: 3}
+  price: 0
+  visualPrefab: {fileID: 0}
+  qSkill: {fileID: 11400000, guid: dea86f07738ee0f4da6c8bcabcbcff7c, type: 2}
+  eSkill: {fileID: 11400000, guid: 30247cce89952154d8080c671d1c7180, type: 2}
+  rSkill: {fileID: 11400000, guid: 765ed5a39d00a9a43878b66edb0fc3e5, type: 2}

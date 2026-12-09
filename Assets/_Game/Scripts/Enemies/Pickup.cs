@@ -1,4 +1,5 @@
 using UnityEngine;
+using Houkimajo.Player;
 using Houkimajo.Systems;
 
 namespace Houkimajo.Enemies
@@ -25,17 +26,20 @@ namespace Houkimajo.Enemies
         private PickupPool ownerPool;
         private Transform player;
         private Wallet wallet;
+        private PlayerStats playerStats;
         private int amount;
         private float age;
         private bool magnetized;
 
         public int PoolIndex { get; set; } = -1;
 
-        public void Initialize(PickupPool pool, Transform playerTransform, Wallet playerWallet, int goldAmount)
+        public void Initialize(PickupPool pool, Transform playerTransform, Wallet playerWallet, int goldAmount,
+            PlayerStats stats = null)
         {
             ownerPool = pool;
             player = playerTransform;
             wallet = playerWallet;
+            playerStats = stats;
             amount = goldAmount;
             age = 0f;
             magnetized = false;
@@ -68,7 +72,10 @@ namespace Houkimajo.Enemies
                 return;
             }
 
-            if (!magnetized && sqrDistance <= magnetRadius * magnetRadius) magnetized = true;
+            float radius = playerStats != null
+                ? Mathf.Max(0f, magnetRadius * (1f + playerStats.Current.MagnetRadiusPercent))
+                : magnetRadius;
+            if (!magnetized && sqrDistance <= radius * radius) magnetized = true;
 
             if (magnetized)
             {
@@ -80,6 +87,14 @@ namespace Houkimajo.Enemies
             {
                 ReturnToPool();
             }
+        }
+
+        internal int DrainGold()
+        {
+            int gold = amount;
+            amount = 0;
+            ReturnToPool();
+            return gold;
         }
 
         private void ReturnToPool()

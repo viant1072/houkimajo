@@ -15,6 +15,7 @@ namespace Houkimajo.UI
         [SerializeField] private Text continueLabel;
         [SerializeField] private Button newGameButton;
         [SerializeField] private Text newGameLabel;
+        [SerializeField] private Button merchantButton;
         [SerializeField] private Text progressText;
 
         private bool hasProgress;
@@ -24,6 +25,7 @@ namespace Houkimajo.UI
         private void Start()
         {
             Cursor.visible = true;
+            GameManager.Instance?.SetState(GameState.MainMenu);
             Time.timeScale = 1f;
 
             var save = SaveSystem.Load();
@@ -38,9 +40,11 @@ namespace Houkimajo.UI
                 continueButton.onClick.AddListener(Continue);
             }
             if (continueLabel != null)
-                continueLabel.text = hasProgress ? $"Chơi tiếp — Màn {continueStageIndex + 1}" : "Chơi tiếp";
+                continueLabel.text = save.pendingChest != null ? "Chơi tiếp — Nhận rương"
+                    : hasProgress ? $"Chơi tiếp — Màn {continueStageIndex + 1}" : "Chơi tiếp";
 
             if (newGameButton != null) newGameButton.onClick.AddListener(NewGame);
+            if (merchantButton != null) merchantButton.onClick.AddListener(OpenMerchant);
             if (newGameLabel != null)
                 newGameLabel.text = hasProgress ? "Chơi mới (xoá tiến trình)" : "Bắt đầu";
 
@@ -68,6 +72,7 @@ namespace Houkimajo.UI
         public void Continue()
         {
             if (loading || !hasProgress) return;
+            if (ResumePendingChest()) return;
             loading = true;
             SceneFlow.LoadStage(continueStageIndex);
         }
@@ -78,6 +83,25 @@ namespace Houkimajo.UI
             loading = true;
             SaveSystem.Delete();
             SceneFlow.LoadStage(0);
+        }
+
+        public void OpenMerchant()
+        {
+            if (loading || ResumePendingChest()) return;
+            loading = true;
+            SceneFlow.LoadMerchant();
+        }
+
+        private bool ResumePendingChest()
+        {
+            var pending = SaveSystem.Load().pendingChest;
+            if (pending == null) return false;
+
+            loading = true;
+            var panel = new GameObject("Recovered Boss Chest");
+            panel.transform.SetParent(transform, false);
+            panel.AddComponent<BossChestUI>().Show(pending, SceneFlow.LoadMerchant);
+            return true;
         }
     }
 }

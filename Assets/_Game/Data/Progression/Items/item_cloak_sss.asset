@@ -1,0 +1,26 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3ab323d8808f5c60b7ca5698b7dbe954, type: 3}
+  m_Name: item_cloak_sss
+  m_EditorClassIdentifier: 
+  id: item_cloak_sss
+  displayName: "\xC1o cho\xE0ng V\xE0ng"
+  slot: 1
+  rarity: 3
+  baseModifiers:
+  - stat: 0
+    value: 8
+  - stat: 2
+    value: 0.02
+  icon: {fileID: -5095192745311066340, guid: ca7915a916aa4ac4e894c0986e24d046, type: 3}
+  price: 0
+  visualPrefab: {fileID: 0}

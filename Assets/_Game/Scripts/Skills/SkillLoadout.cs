@@ -4,8 +4,8 @@ using UnityEngine;
 namespace Houkimajo.Skills
 {
     /// <summary>
-    /// Skill đang lắp ở 3 ô + cấp của từng skill. Trước giai đoạn 3 (Progression) cấu hình
-    /// tay trong Inspector của SkillCaster; sau đó Progression sẽ nạp từ file save.
+    /// Ba kỹ năng và cấp đang hoạt động, nhận từ gậy khi vào trận.
+    /// Các scene thử có thể giữ bộ kỹ năng mặc định trong Inspector.
     /// </summary>
     [Serializable]
     public class SkillLoadout

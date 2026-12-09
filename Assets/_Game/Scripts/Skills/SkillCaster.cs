@@ -3,6 +3,8 @@ using UnityEngine;
 using UnityEngine.InputSystem;
 using Houkimajo.Bullets;
 using Houkimajo.Player;
+using Houkimajo.Progression;
+using Houkimajo.Systems;
 
 namespace Houkimajo.Skills
 {
@@ -43,6 +45,7 @@ namespace Houkimajo.Skills
         private GrazeDetector graze;
         private PlayerMana mana;
         private float ultimateEnergy;
+        private float ultimateGainMultiplier = 1f;
         public float UltimateEnergy => ultimateEnergy;
         public event Action<float> OnUltimateEnergyChanged;
 
@@ -84,15 +87,48 @@ namespace Houkimajo.Skills
 
         private void HandleDamage(int amount, DamageSource source)
         {
-            if (source != DamageSource.Ultimate) AddUltimateEnergy(amount * 0.05f);
+            if (source != DamageSource.Ultimate)
+                AddUltimateEnergy(amount * 0.05f * ultimateGainMultiplier);
         }
 
-        private void HandleGraze() { AddUltimateEnergy(1f); }
+        private void HandleGraze()
+        {
+            AddUltimateEnergy(ultimateGainMultiplier);
+        }
 
         public void AddUltimateEnergy(float amount)
         {
             ultimateEnergy = Mathf.Clamp(ultimateEnergy + amount, 0f, 100f);
             OnUltimateEnergyChanged?.Invoke(ultimateEnergy);
+        }
+
+        public void ResetUltimateEnergy()
+        {
+            if (ultimateEnergy > 0f)
+                AddUltimateEnergy(-ultimateEnergy);
+        }
+
+        public void ApplyStats(PlayerStatValues stats)
+        {
+            context.DamageMultiplier = Mathf.Max(0f, 1f + stats.SkillDamagePercent);
+            float previousCooldownMultiplier = context.CooldownMultiplier;
+            context.CooldownMultiplier = Mathf.Max(0.01f, 1f - stats.CooldownReductionPercent);
+            float adjustment = context.CooldownMultiplier / previousCooldownMultiplier;
+            for (int i = 0; i < SlotCount; i++)
+                cooldownRemaining[i] *= adjustment;
+            ultimateGainMultiplier = Mathf.Max(0f, 1f + stats.UltChargeGainPercent);
+        }
+
+        public void ApplyStaff(StaffSO staff, int level)
+        {
+            if (staff == null)
+                return;
+            int skillLevel = StaffSO.SkillLevelFor(level);
+            for (int i = 0; i < SlotCount; i++)
+            {
+                var slot = (SkillSlot)i;
+                Equip(slot, staff.GetSkill(slot), skillLevel);
+            }
         }
 
         private void Start()
@@ -111,7 +147,7 @@ namespace Houkimajo.Skills
         private void Update()
         {
             // Game dừng (shop, pause, game over) -> không nhận phím skill.
-            if (Time.timeScale <= 0f) return;
+            if (!CanCastNow()) return;
 
             TickCooldowns(Time.deltaTime);
 
@@ -153,7 +189,7 @@ namespace Houkimajo.Skills
 
         public bool TryCast(SkillSlot slot)
         {
-            if (Time.timeScale <= 0f) return false;
+            if (!CanCastNow()) return false;
             if (context.Health != null && context.Health.CurrentHP <= 0) return false;
             int index = (int)slot;
             var skill = loadout.GetSkill(slot);
@@ -188,7 +224,13 @@ namespace Houkimajo.Skills
             return true;
         }
 
-        /// <summary>Lắp skill vào ô (shop / debug). Ô được hồi đầy luôn.</summary>
+        private static bool CanCastNow()
+        {
+            return Time.timeScale > 0f && (GameManager.Instance == null
+                || GameManager.Instance.CurrentState == GameState.Playing);
+        }
+
+        /// <summary>Áp skill từ gậy hoặc ghi đè tạm cho debug. Ô được hồi đầy.</summary>
         public void Equip(SkillSlot slot, SkillSO skill, int level)
         {
             if (skill is DashSkillSO) return;
@@ -197,7 +239,8 @@ namespace Houkimajo.Skills
             OnLoadoutChanged?.Invoke(slot);
         }
 
-        /// <summary>Nâng cấp trong shop, giữ tiến độ hồi và năng lượng thay vì reset ô.</summary>
+#if UNITY_EDITOR
+        /// <summary>Tăng cấp tạm khi kiểm tra HUD, giữ tiến độ hồi và năng lượng.</summary>
         public bool UpgradeEquippedSkill(SkillSlot slot)
         {
             var skill = GetSkill(slot);
@@ -219,6 +262,7 @@ namespace Houkimajo.Skills
             OnLoadoutChanged?.Invoke(slot);
             return true;
         }
+#endif
 
         private void TickCooldowns(float deltaTime)
         {

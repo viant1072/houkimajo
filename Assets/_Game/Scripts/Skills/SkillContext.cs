@@ -7,8 +7,7 @@ namespace Houkimajo.Skills
 {
     /// <summary>
     /// Mọi thứ skill cần biết lúc được dùng. SkillCaster tạo 1 lần rồi tái sử dụng (không
-    /// cấp phát mỗi lần bấm skill). Gom về 1 object để thêm thông tin mới (vd. PlayerStats
-    /// ở giai đoạn 3) không phải đổi chữ ký hàm Activate của các skill.
+    /// cấp phát mỗi lần bấm skill) và cập nhật hệ số từ PlayerStats khi bộ trang bị đổi.
     /// </summary>
     public class SkillContext
     {
@@ -24,10 +23,10 @@ namespace Houkimajo.Skills
         /// <summary>Pool đạn địch — để skill xoá / làm chậm / đóng băng đạn địch.</summary>
         public BulletPool EnemyBullets { get; }
 
-        /// <summary>Hệ số sát thương skill từ trang bị/thẻ bị động. Tạm = 1 tới giai đoạn 3.</summary>
+        /// <summary>Hệ số sát thương skill từ trang bị và thẻ bị động.</summary>
         public float DamageMultiplier { get; set; } = 1f;
 
-        /// <summary>Hệ số hồi chiêu (0.85 = giảm 15%). Tạm = 1 tới giai đoạn 3.</summary>
+        /// <summary>Hệ số hồi chiêu (0.85 = giảm 15%).</summary>
         public float CooldownMultiplier { get; set; } = 1f;
 
         public Vector2 CasterPosition => Caster.position;

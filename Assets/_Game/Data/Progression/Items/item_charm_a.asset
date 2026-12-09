@@ -1,0 +1,24 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3ab323d8808f5c60b7ca5698b7dbe954, type: 3}
+  m_Name: item_charm_a
+  m_EditorClassIdentifier: 
+  id: item_charm_a
+  displayName: "B\xF9a ch\xFA \u0110\u1ED3ng"
+  slot: 3
+  rarity: 0
+  baseModifiers:
+  - stat: 4
+    value: 0.03
+  icon: {fileID: -8025798509617261298, guid: 528fbec9e5ee1aa439d34489cc77e3d9, type: 3}
+  price: 100
+  visualPrefab: {fileID: 0}

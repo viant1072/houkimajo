@@ -29,6 +29,18 @@ namespace Houkimajo.Player
             OnMPChanged?.Invoke(currentMP, maxMP);
         }
 
+        public void ApplyStats(PlayerStatValues stats)
+        {
+            float previousMax = maxMP;
+            maxMP = Mathf.Max(1f, stats.MaxMP);
+            regenerationPerSecond = Mathf.Max(0f, stats.ManaRegen);
+            if (!Mathf.Approximately(maxMP, previousMax))
+            {
+                currentMP = Mathf.Clamp(currentMP + maxMP - previousMax, 0f, maxMP);
+                OnMPChanged?.Invoke(currentMP, maxMP);
+            }
+        }
+
         public bool TrySpend(float amount)
         {
             amount = Mathf.Max(0f, amount);

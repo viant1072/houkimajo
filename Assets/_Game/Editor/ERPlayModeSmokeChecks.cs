@@ -5,6 +5,7 @@ using Houkimajo.Boss;
 using Houkimajo.Bullets;
 using Houkimajo.Player;
 using Houkimajo.Skills;
+using Houkimajo.Systems;
 using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
@@ -43,6 +44,7 @@ namespace Houkimajo.EditorTools
             SessionState.SetBool(DoneKey, false);
             SessionState.SetString(ErrorKey, "");
             Resume();
+            EditorApplication.LockReloadAssemblies();
             EditorApplication.isPlaying = true;
         }
 
@@ -95,9 +97,11 @@ namespace Houkimajo.EditorTools
                         controller = caster.GetComponent<PlayerController>();
                         shooting = caster.GetComponent<PlayerShooting>();
                         enemy = GameObject.Find("EnemyBulletPool").GetComponent<BulletPool>();
-                        var boss = UnityEngine.Object.FindAnyObjectByType<BossHealth>();
-                        typeof(BossHealth).GetField("maxHP", BindingFlags.NonPublic | BindingFlags.Instance).SetValue(boss, 100000);
-                        typeof(BossHealth).GetMethod("Awake", BindingFlags.NonPublic | BindingFlags.Instance).Invoke(boss, null);
+                        var director = UnityEngine.Object.FindAnyObjectByType<StageDirector>();
+                        director.StopAllCoroutines();
+                        director.enabled = false;
+                        var boss = new GameObject("Smoke Target").AddComponent<BossHealth>();
+                        boss.ResetHealth(100000);
                         keyboard = InputSystem.AddDevice<Keyboard>();
                         keyboard.MakeCurrent();
                         Application.runInBackground = true;
@@ -105,11 +109,11 @@ namespace Houkimajo.EditorTools
                         InputSystem.settings.editorInputBehaviorInPlayMode = InputSettings.EditorInputBehaviorInPlayMode.AllDeviceInputAlwaysGoesToGameView;
                         caster.GetComponent<PlayerHealth>().GrantInvincibility(30f);
                         foreach (var control in keyboard.allKeys) { _ = control.wasPressedThisFrame; }
-                        Time.timeScale = 1f;
-                        var shop = caster.GetComponent<Houkimajo.Progression.ShopController>();
-                        if (shop != null) shop.Close();
+                        GameManager.Instance?.SetState(GameState.Playing);
                         caster.Equip(SkillSlot.E, AssetDatabase.LoadAssetAtPath<TeleportSkillSO>(
                             "Assets/_Game/Data/Skills/Skill_Teleport.asset"), 1);
+                        caster.Equip(SkillSlot.R, AssetDatabase.LoadAssetAtPath<MeteorShowerSkillSO>(
+                            "Assets/_Game/Data/Skills/Skill_MeteorShower.asset"), 1);
                         Send(Key.F2);
                         break;
                     case 1:
@@ -208,6 +212,7 @@ namespace Houkimajo.EditorTools
         {
             if (!SessionState.GetBool(ActiveKey, false)) return;
             SessionState.SetBool(ActiveKey, false);
+            EditorApplication.UnlockReloadAssemblies();
             string error = SessionState.GetString(ErrorKey, "");
             Directory.CreateDirectory("output");
             File.WriteAllText("output/er-playmode-result.txt", error == "" ? "ER_PLAYMODE_SMOKE_PASS" : error);

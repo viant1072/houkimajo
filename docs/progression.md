@@ -5,13 +5,20 @@
 ## Goal
 
 Hệ thống phát triển nhân vật kiểu **RPG, lưu vĩnh viễn**: giết quái nhận XP và vàng,
-lên cấp để mở khoá skill và chỉ số, dùng vàng để nâng cấp skill và mua trang bị. Tiến
-trình được lưu xuống file, thoát game vào lại vẫn còn.
+đánh boss nhận rương (vàng + đá phép), quay gacha và nâng cấp trang bị, gậy phép, tinh
+linh ở map thương nhân. Tiến trình được lưu xuống file, thoát game vào lại vẫn còn.
 
-Nguyên tắc tách bạch: **XP → mở khoá / lựa chọn**, **Vàng → sức mạnh** (nâng cấp skill,
-mua đồ). Như vậy không có chuyện tiền mua được thứ chỉ level mới mở.
+Nguyên tắc tách bạch: **XP → chỉ số bị động**, **vàng → đồ thường + chi phí nâng cấp**,
+**đá phép → gacha**, **mảnh (đồ trùng) → vượt mốc nâng cấp**. Đồ hiếm, gậy và tinh linh
+không mua được bằng vàng.
 
 ## Requirements
+
+> **Thay đổi 08/12/2026:** trang bị, gậy phép, tinh linh, gacha, rương boss và map thương
+> nhân theo [`spec/item-and-gacha.md`](spec/item-and-gacha.md). Spec đó **thay thế** mô hình
+> 3 ô Chổi/Mũ/Bùa không độ hiếm, nâng cấp Q/E/R riêng bằng vàng và shop giữa trận (phím B,
+> đầu stage, `openShopAfter`). Các mục prototype bên dưới mô tả code **hiện có**; phần
+> nào bị thay thế đã được ghi chú tại chỗ.
 
 ### Shop hai lưới và nâng cấp Q/E/R
 
@@ -23,6 +30,8 @@ mua đồ). Như vậy không có chuyện tiền mua được thứ chỉ level
 - Save v3 thêm danh sách id skill/cấp đã mua. Giữ toàn bộ tiền/túi/cờ seed từ v1/v2;
   tải lại stage hoặc đổi sang skill đã mua cấp trước đó sẽ áp dụng cấp đã lưu.
   Chưa làm mở khóa skill, nâng cấp SPACE hoặc trang bị.
+- **Sẽ thay thế:** nâng cấp Q/E/R riêng bằng vàng bị bỏ. Cấp skill suy ra từ cấp gậy phép,
+  save v4 hoàn lại vàng đã chi (xem spec item-and-gacha, mục 3 và 11).
 
 ### Prototype Bình HP — mốc đầu đã triển khai
 
@@ -31,6 +40,8 @@ mua đồ). Như vậy không có chuyện tiền mua được thứ chỉ level
 - Shop mở lúc đầu stage để thử nhanh; phím B mở/đóng khi Playing/Shop, Escape đóng shop.
   GameState.Shop dừng gameplay, chuột và UGUI vẫn thao tác được. Checkpoint tự động
   giữa wave/trước boss, catalog tổng quát, equipment và các item khác để mốc sau.
+  **Sẽ thay thế:** shop đầu stage và phím B bị bỏ. Shop chỉ mở ở map thương nhân; trong
+  trận chỉ dùng bình bằng phím 1.
 - Hai bảng Cửa hàng/Túi đồ cùng hiện, Mua/Bán/Dùng 1, đóng bằng X/B/Escape; phím 1 ở HUD.
   HP đầy/đã chết/hết bình/đang cooldown thì không tiêu hao. Hồi kẹp max HP, không hồi sinh.
 - Seed tài khoản thử lên ít nhất 10.000 vàng **một lần**, lưu cờ seed; không cấp lại
@@ -40,6 +51,11 @@ mua đồ). Như vậy không có chuyện tiền mua được thứ chỉ level
   ba loại/equipment migration chưa thuộc prototype. UI dùng màu/chữ tạm.
 
 ### Kế hoạch triển khai shop/items — 17/11/2026
+
+> **Đã thay một phần (08/12/2026):** đồ tiêu hao, luồng mua/dùng, kháng phép và
+> `PlayerStats` vẫn giữ. Trang bị Chổi/Mũ/Bùa trong danh mục B được thay bằng 8 ô có độ
+> hiếm; shop mở ở map thương nhân thay cho checkpoint giữa trận. Xem
+> [`spec/item-and-gacha.md`](spec/item-and-gacha.md).
 
 **Trạng thái:** prototype một Bình HP phía trên đã triển khai; inventory tổng quát,
 trang bị và danh mục mở rộng dưới đây vẫn là kế hoạch. Chưa tạo icon, model, prefab hay file
@@ -77,7 +93,7 @@ API hồi MP hay phân loại sát thương phép/vật lý. Không coi danh m�
 │ │ Tên · Giá · Số đang có   │ │ Hiệu ứng / So sánh    ││
 │ │ Ô màu/chữ tạm           │ │ [Mua 1]              ││
 │ └─────────────────────────┘ └───────────────────────┘│
-│ Chổi / Mũ / Bùa        Item nhanh 1 · 2 · 3 [Tiếp tục]│
+│ Trang bị (8 ô + pet)   Item nhanh 1 · 2 · 3 [Rời đi] │
 └─────────────────────────────────────────────────────┘
 ```
 
@@ -90,22 +106,17 @@ API hồi MP hay phân loại sát thương phép/vật lý. Không coi danh m�
 | Tiêu hao | Bình Sinh Lực | Hồi 30 HP và 30 MP | 90 |
 | Tiêu hao | Dược Tấn Công | +20% sát thương thường/Q/E/R trong 10 giây gameplay | 100 |
 | Tiêu hao | Dược Kháng Phép | +25 điểm phần trăm kháng phép trong 10 giây gameplay | 100 |
-| Chổi | Chổi Gỗ Sồi | +10% tốc độ bay/focus | 150 |
-| Chổi | Chổi Lông Phượng | -25% hồi chiêu E | 400 |
-| Mũ | Mũ Sinh Lực | +20 HP tối đa | 180 |
-| Mũ | Mũ Pháp Lực | +25 MP tối đa | 180 |
-| Mũ | Mũ Phù Thủy Cổ | -15% hồi chiêu Q/E, không giảm yêu cầu năng lượng R | 450 |
-| Bùa | Bùa Kháng Phép | +20 điểm phần trăm kháng phép | 250 |
-| Bùa | Bùa Tấn Công | +15% sát thương thường/Q/E/R | 250 |
 
 - Ưu tiên triển khai Bình HP trước, Bình MP kế tiếp; các item còn lại dùng cùng
   nền tảng dữ liệu/effect sau khi vòng mua/dùng/lưu đã ổn.
-- Mỗi ô Chổi/Mũ/Bùa chỉ lắp một món: chọn kháng phép hoặc tấn công ở ô Bùa.
-  Trang bị cố định, không random chỉ số; một item trang bị chỉ sở hữu một bản.
+- Trang bị (8 ô, 4 độ hiếm, chỉ đồ A/S bán bằng vàng) theo
+  [`spec/item-and-gacha.md`](spec/item-and-gacha.md). Không random chỉ số; một món chỉ sở hữu
+  một bản, bản trùng đổi thành mảnh.
 - Tiêu hao: tối đa 3 loại trong túi, mỗi loại stack tối đa 9; mua mới một loại
   khi đã đầy 3 loại bị chặn. Ba ô nhanh tham chiếu ba loại trong túi, không nhân bản item.
 - Bán lại một đơn vị = floor(50% giá mua); chưa bán trực tiếp món đang trang bị,
-  cần tháo trước. Shop đầu tiên có hàng cố định, chưa xoay hàng/random stock.
+  cần tháo trước; trang bị không bán lại được. Shop có hàng cố định, chưa xoay hàng/random
+  stock (riêng đá phép giới hạn số lượng theo spec item-and-gacha).
 
 #### C. Luồng mua và sử dụng một item
 
@@ -167,9 +178,9 @@ API hồi MP hay phân loại sát thương phép/vật lý. Không coi danh m�
   `PlayerStats`, `ItemUseController`, `ShopController`, cùng định nghĩa SO.
   `ShopUI` dưới UI. Các item dùng chung pipeline, không viết một MonoBehaviour riêng
   cho từng bình. Kiểm tra id trùng/mất effect/giá âm khi authoring.
-- Checkpoint: sau wave có `openShopAfter`, và trước boss; không mở hai lần nếu
-  wave cuối đã mở shop. Dọn đạn, gom pickup về Wallet trước khi hiển thị số vàng.
-  Shop phát đóng/mở qua event; director chờ đóng rồi mới tiếp tục intro/spawn.
+- ~~Checkpoint sau wave có `openShopAfter` và trước boss~~: **bỏ** (08/12/2026). Shop chỉ
+  mở ở scene `Merchant` sau khi mở rương boss hoặc từ menu chính. Trước khi rời stage
+  vẫn dọn đạn và gom pickup về Wallet.
 - Dùng UGUI + EventSystem/InputSystemUIInputModule trong scene gameplay; UI hoạt động
   bằng thời gian unscaled khi `GameState.Shop` đặt timeScale=0. Gameplay input bị chặn.
   Không cho dùng phím debug đổi skill/nạp R trong shop; vào lại `Playing` mới nhận.
@@ -178,7 +189,7 @@ API hồi MP hay phân loại sát thương phép/vật lý. Không coi danh m�
   file tạm rồi thay file chính; giao dịch đã dùng item phải lưu số lượng còn lại.
   Cooldown dùng item không được reset nhờ reload; giữ thời gian còn lại theo gameplay.
   Không lưu HP/MP giữa wave ở mốc này, vẫn reset đầy khi tải stage như hiện tại.
-- XP/thẻ lên cấp, mở khóa/nâng cấp skill và pet chưa cần để shop item đầu tiên chạy.
+- XP/thẻ lên cấp, gậy phép và pet chưa cần để shop item đầu tiên chạy.
 
 #### F. Checklist kiểm tra khi triển khai
 
@@ -200,57 +211,68 @@ API hồi MP hay phân loại sát thương phép/vật lý. Không coi danh m�
 - Lên cấp **giữa trận** chỉ hiện thông báo "LEVEL UP!" — **không pause game**, vì
   chặn màn hình lúc né đạn sẽ giết người chơi oan. Lựa chọn được dồn lại và xử lý ở
   màn shop.
-- Mỗi lần lên cấp nhận 1 **thẻ lựa chọn**: hiện 3 thẻ ngẫu nhiên, chọn 1:
-  - Mở khoá 1 skill mới (trong các ô đã mở)
-  - Hoặc 1 chỉ số bị động: +5% sát thương, +5% tốc độ bay, -4% hồi chiêu, +10% bán
-    kính hút, +10% vàng nhận được...
-- Mốc mở ô: E ở Lv3, R ở Lv6 (lên tới mốc → thẻ đầu tiên chắc chắn là chọn skill cho ô đó).
+- Mỗi lần lên cấp nhận 1 **thẻ lựa chọn**: hiện 3 thẻ ngẫu nhiên, chọn 1 chỉ số bị động:
+  +5% sát thương, +5% tốc độ bay, -4% hồi chiêu, +10% bán kính hút, +10% vàng nhận được...
+- ~~Thẻ mở khoá skill, mốc mở ô E Lv3 / R Lv6~~: **bỏ** (chốt 08/12/2026). Q/E/R đi theo
+  gậy phép đang cầm (spec item-and-gacha, mục 3).
 
 ### Vàng
 
 - `Wallet`: giữ `gold`, phát event `OnGoldChanged`. Mọi thao tác cộng/trừ đi qua
   `Wallet`, có kiểm tra đủ tiền (`TrySpend`).
-- Nguồn vàng: quái (xem `enemies.md`), boss, đạn bị skill Hoá Giải xoá.
+- Nguồn vàng: quái (xem `enemies.md`), rương boss, đạn bị skill Hoá Giải xoá.
 
-### Trang bị (Items)
+### Đá phép
 
-- 3 ô trang bị: **Chổi**, **Mũ**, **Bùa** + túi **đồ tiêu hao** (tối đa 3 loại).
-- `ItemSO` (Create → Houkimajo → Item): `id`, `displayName`, `icon`, `slot`, `price`,
-  `description`, `modifiers[]` — `StatModifier { stat, type (Flat/Percent), value }`.
+- Tiền riêng để quay gacha, chỉ có từ **rương boss** và **shop thương nhân** (giới hạn số
+  lượng). Đi qua `Wallet` giống vàng, có `TrySpend`. Chi tiết trong
+  [`spec/item-and-gacha.md`](spec/item-and-gacha.md), mục 6–7.
+
+### Trang bị, gậy phép, tinh linh
+
+- **8 ô:** Gậy phép, Áo choàng, Mũ, Bùa chú, Găng tay, Phụ kiện, Giày, Tinh thể, thêm 1 ô
+  tinh linh. Có 4 độ hiếm A < S < SR < SSS, cấp tối đa 15/20/25/30. Gậy quyết định bộ skill
+  Q/E/R. Toàn bộ đặc tả nằm trong [`spec/item-and-gacha.md`](spec/item-and-gacha.md).
+- Túi **đồ tiêu hao** (tối đa 3 loại) giữ nguyên. `ItemSO` chỉ dùng cho đồ tiêu hao; trang
+  bị dùng `EquipmentSO`/`StaffSO`/`PetSO`, chung kiểu
+  `StatModifier { stat, type (Flat/Percent), value }`.
 - Đồ tiêu hao dùng chủ động bằng nút trong shop hoặc ô nhanh 1/2/3 trong gameplay;
   mất một đơn vị khi dùng thành công, theo kế hoạch shop/items ở trên.
-- Bán lại đồ = 50% giá mua.
+- Bán lại đồ tiêu hao = 50% giá mua. Trang bị không bán được.
 
-Các món dưới đây là ý tưởng mở rộng sau danh mục khởi đầu, chưa triển khai:
+Ý tưởng tiêu hao mở rộng, chưa triển khai:
 
-| Ô | Item | Hiệu ứng | Giá đề xuất |
-|---|---|---|---|
-| Mũ | Mũ Sao Đêm | +20% sát thương skill | 400 |
-| Bùa | Bùa Hộ Mệnh | +20 HP tối đa | 500 |
-| Bùa | Kính Tinh Tú | +50% bán kính graze, +20% vàng nhận | 350 |
-| Tiêu hao | Cuộn Phép | Nạp ngay 50 năng lượng R khi dùng, chặn khi đã đầy | 120 |
+| Item | Hiệu ứng | Giá đề xuất |
+|---|---|---|
+| Cuộn Phép | Nạp ngay 50 năng lượng R khi dùng, chặn khi đã đầy | 120 |
 
 ### Chỉ số nhân vật
 
 - `PlayerStats` gộp: chỉ số gốc (`PlayerBaseStatsSO`) + trang bị + thẻ bị động.
   Các chỉ số: `moveSpeed`, `focusSpeed`, `fireRate`, `bulletDamage`, `skillDamage%`,
-  `cooldownReduction%`, `maxHP`, `maxMP`, `manaRegen`, `magicResistance`, `invincibilityDuration`, `grazeRadius`,
-  `magnetRadius`, `goldGain%`.
+  `cooldownReduction%`, `maxHP`, `maxMP`, `manaRegen`, `magicResistance`, `armor`,
+  `invincibilityDuration`, `grazeRadius`, `magnetRadius`, `goldGain%`, `ultChargeGain%`.
+- Nguồn cộng thêm: tinh linh đang mang (ngoài trang bị và thẻ bị động).
 - Tính lại khi trang bị thay đổi, phát `OnStatsChanged` — **không** tính lại mỗi frame.
 
-### Shop
+### Shop (map thương nhân)
 
-- Mở **sau mỗi wave có cờ `openShopAfter`** và **luôn mở trước boss** (xem `systems.md`).
-  Game dừng hẳn (`GameState.Shop`) trong lúc ở shop.
-- Ba loại ở cột trái: **Vật phẩm / Trang bị / Nâng cấp**, hai bảng Cửa hàng/Túi đồ cùng hiện. Q/E/R đang lắp đã nâng cấp bằng vàng được; thẻ XP và mở khóa skill làm sau. X/B/Escape tiếp tục trận.
+- Chỉ mở ở scene **`Merchant`**, vào được sau khi mở rương boss hoặc từ nút **Thương
+  nhân** ở menu chính. **Không còn shop trong trận** (bỏ phím B, bỏ shop đầu stage, bỏ
+  `openShopAfter`).
+- Lại gần NPC rồi nhấn F để mở giao diện 3 tab: **Cửa hàng** (bình, đồ A/S, đá phép),
+  **Gacha**, **Trang bị**. Escape đóng giao diện.
 - Danh sách đồ bán lấy từ `ShopCatalogSO` (data-driven).
 
 ### Lưu game
 
 - `SaveSystem` ghi JSON vào `Application.persistentDataPath/save.json`:
-  level, xp, gold, skill đã mở + level từng skill, skill lắp ở Q/E/R, đồ đã sở hữu,
-  đồ đang mặc, đồ tiêu hao, chỉ số bị động đã chọn, stage cao nhất đã qua.
-- Lưu khi: rời shop, thắng boss, thua (game over). **Không lưu giữa wave.**
+  level, xp, gold, đá phép, pity gacha, kho đá còn mua được, đồ đã sở hữu
+  (`itemId`, cấp, mảnh), đồ đang lắp theo ô, tinh linh, đồ tiêu hao, chỉ số bị động đã chọn,
+  stage cao nhất đã qua, cờ đã nhận rương lần đầu. Save v4 và cách chuyển từ v3: xem
+  spec item-and-gacha, mục 11.
+- Lưu khi: rời map thương nhân, boss chết (phần thưởng rương), sau mỗi lượt quay
+  gacha/nâng cấp/mua, thua (game over). **Không lưu giữa wave.**
 - Lưu theo `id` (string) của SO, không theo tên file — đổi tên asset không làm hỏng save.
 - Có version trong file save để sau này đổi cấu trúc còn migrate được.
 - **Thua**: giữ toàn bộ XP và vàng đã nhặt, chơi lại stage từ wave 1 (kiểu RPG, không
@@ -259,12 +281,14 @@ Các món dưới đây là ý tưởng mở rộng sau danh mục khởi đầu
 ## Non-goals
 
 - Không làm nhiều slot save / nhiều nhân vật.
-- Không có độ hiếm (rarity) hay chỉ số ngẫu nhiên trên đồ — mỗi item cố định.
-- Không làm chế tạo, ghép đồ, giao dịch.
+- Không có chỉ số ngẫu nhiên trên đồ: cùng món, cùng cấp thì chỉ số như nhau. (Độ hiếm
+  **có** từ 08/12/2026, xem spec item-and-gacha.)
+- Không làm chế tạo, ghép đồ, giao dịch, bán trang bị. Không nạp tiền thật.
 - Không mã hoá file save (chơi offline, sửa save thì kệ).
 
 ## Open questions
 
 - Thua có nên mất một phần vàng (vd. 20%) để có chút áp lực không? Hiện tại: không mất.
 - Có cần nút "reset tiến trình" trong menu không?
-- Khi có nhiều stage: cho chọn chơi lại stage cũ để cày vàng/XP không?
+- Khi có nhiều stage: cho chọn chơi lại stage cũ để cày vàng/XP không? (Spec
+  item-and-gacha đề xuất chơi lại thì rương chỉ cho 1/3 vàng/đá.)

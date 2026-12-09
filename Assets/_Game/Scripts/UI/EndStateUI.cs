@@ -6,9 +6,7 @@ using Houkimajo.Systems;
 namespace Houkimajo.UI
 {
     /// <summary>
-    /// Màn kết thúc: thắng màn (tự chuyển, do StageDirector lo), phá đảo, hoặc Game Over
-    /// (chờ người chơi bấm Enter = chơi lại, Esc = về menu). Dùng phím tắt thay cho nút để
-    /// scene gameplay không cần EventSystem.
+    /// Màn Game Over, chờ Enter để chơi lại hoặc Esc về menu. Thắng màn dùng bảng rương.
     /// </summary>
     public class EndStateUI : MonoBehaviour
     {
@@ -23,14 +21,12 @@ namespace Houkimajo.UI
         private void OnEnable()
         {
             if (director == null) return;
-            director.OnStageCleared += HandleStageCleared;
             director.OnStageFailed += HandleStageFailed;
         }
 
         private void OnDisable()
         {
             if (director == null) return;
-            director.OnStageCleared -= HandleStageCleared;
             director.OnStageFailed -= HandleStageFailed;
         }
 
@@ -52,14 +48,6 @@ namespace Houkimajo.UI
                 waitingForRetryInput = false;
                 SceneFlow.LoadMainMenu();
             }
-        }
-
-        private void HandleStageCleared(bool hasNextStage)
-        {
-            if (hasNextStage)
-                Show($"HOÀN THÀNH MÀN {director.StageIndex + 1}", "Sang màn kế tiếp...");
-            else
-                Show("PHÁ ĐẢO!", "Về menu chính...");
         }
 
         private void HandleStageFailed()

@@ -100,7 +100,7 @@ namespace Houkimajo.Bullets
         {
             var bullet = bulletPool.Get(transform.position);
             if (bullet == null) return;
-            bullet.Launch(direction, pattern.bulletSpeed, playerOwned: false);
+            bullet.Launch(direction, pattern.bulletSpeed, playerOwned: false, hitKind: pattern.DamageKind);
             bullet.SetPatternAppearance(pattern.bulletSprite, pattern.bulletTint, pattern.orientBulletToDirection);
         }
 

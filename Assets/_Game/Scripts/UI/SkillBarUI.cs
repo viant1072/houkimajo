@@ -1,12 +1,16 @@
 using Houkimajo.Player;
+using Houkimajo.Progression;
 using Houkimajo.Skills;
 using UnityEngine;
+using UnityEngine.UI;
 
 namespace Houkimajo.UI
 {
     /// <summary>Dock LMB/Q/E/R đọc cooldown thật, metadata cập nhật qua event.</summary>
     public class SkillBarUI : MonoBehaviour
     {
+        [SerializeField] private Image petIcon;
+        [SerializeField] private Text petLabel;
         [SerializeField] private SkillCaster caster;
         [SerializeField] private PlayerShooting shooting;
         [SerializeField] private SkillHudSlot[] slots = new SkillHudSlot[4];
@@ -41,6 +45,8 @@ namespace Houkimajo.UI
                 caster.OnLoadoutChanged += HandleLoadoutChanged;
             }
             if (shooting != null) shooting.OnAttackChanged += HandleAttackChanged;
+            ProgressionService.EquipmentChanged += RefreshPet;
+            RefreshPet();
         }
 
         private void OnDisable()
@@ -53,6 +59,35 @@ namespace Houkimajo.UI
                 caster.OnLoadoutChanged -= HandleLoadoutChanged;
             }
             if (shooting != null) shooting.OnAttackChanged -= HandleAttackChanged;
+            ProgressionService.EquipmentChanged -= RefreshPet;
+        }
+
+        private void RefreshPet()
+        {
+            // Scene đã dựng trước khi có dữ liệu tinh linh mới chỉ có khung PetRim.
+            if (petIcon == null && dockRoot != null)
+            {
+                var rim = dockRoot.Find("PetRim");
+                if (rim != null)
+                {
+                    var icon = new GameObject("PetIcon", typeof(RectTransform), typeof(Image));
+                    icon.transform.SetParent(rim, false);
+                    petIcon = icon.GetComponent<Image>();
+                    petIcon.rectTransform.sizeDelta = new Vector2(46f, 46f);
+                    petIcon.preserveAspect = true;
+                    petIcon.raycastTarget = false;
+                    petLabel = rim.Find("PetLabel")?.GetComponent<Text>();
+                }
+            }
+
+            if (petIcon == null)
+                return;
+
+            var pet = ProgressionService.GetEquipped(EquipmentSlot.Pet);
+            petIcon.sprite = pet != null ? pet.Icon : null;
+            petIcon.enabled = petIcon.sprite != null;
+            if (petLabel != null)
+                petLabel.enabled = !petIcon.enabled;
         }
 
         private void Update()

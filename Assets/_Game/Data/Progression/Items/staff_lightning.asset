@@ -1,0 +1,27 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a07d46a801745e5b8ef84d61d6d934aa, type: 3}
+  m_Name: staff_lightning
+  m_EditorClassIdentifier: 
+  id: staff_lightning
+  displayName: "G\u1EADy S\u1EA5m S\xE9t"
+  slot: 0
+  rarity: 3
+  baseModifiers:
+  - stat: 12
+    value: 2
+  icon: {fileID: 8006526658761382497, guid: 37812a9d0f48bbd419904d48dcadec60, type: 3}
+  price: 0
+  visualPrefab: {fileID: 0}
+  qSkill: {fileID: 11400000, guid: 20ecc49e1808e2547b7944e74a81e878, type: 2}
+  eSkill: {fileID: 11400000, guid: cf7eeb83aa9267b4eb8792096d7fe849, type: 2}
+  rSkill: {fileID: 11400000, guid: 96ea95ba4cb592243b89a85251b95dce, type: 2}

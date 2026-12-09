@@ -35,13 +35,7 @@ namespace Houkimajo.Player
             controller = GetComponent<PlayerController>(); health = GetComponent<PlayerHealth>();
             aim = GetComponent<PlayerAim>(); effects = GetComponent<SkillEffectController>();
             if (dashProfile != null)
-            {
-                var upgrades = SaveSystem.Load().skillUpgrades;
-                if (upgrades != null)
-                    foreach (var entry in upgrades)
-                        if (entry != null && entry.skillId == dashProfile.id) level = Mathf.Max(level, entry.level);
                 level = Mathf.Clamp(level, 1, Mathf.Max(1, dashProfile.MaxLevel));
-            }
             charges = MaxCharges;
         }
 
